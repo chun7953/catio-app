@@ -58,6 +58,7 @@ Everything is in the menu of the icon: picture quality (720p 30 fps for Discord,
 | Only the audio of the mascot is missing | In the **Audio** menu, check the box in the **Mascot** row under **Stream**. A mascot that plays its audio with another program or with the sounds of Windows may not be in the stream. |
 | You don't want to hear the mascot | In the **Audio** menu, clear the box in the **Mascot** row under **You**. |
 | Another app has no sound (for example, Teams) | While Catio mutes the mascot for you, other apps made with the same parts (WebView2, Java, Python...) may be muted too. Check the box in the **Mascot** row under **You**, or select **Exit Catio** while the mascot is running. |
+| The mascot disappears while you hold a mouse button | Some games, such as FINAL FANTASY XIV, hide the mouse cursor during a click, and a mascot that follows the cursor may disappear with it. The game does this, so Catio can't change it. |
 | The mascot doesn't react to clicks on the game | The game is probably running as administrator. Start the mascot as administrator too. |
 | The picture is wrong | Turn on **Help** > **Fix a wrong picture**. It uses more CPU. |
 
