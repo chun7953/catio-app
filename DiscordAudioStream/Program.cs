@@ -15,7 +15,12 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
+        if (Installation.FinishUninstalling(args))
+        {
+            return;
+        }
         // Before anything else, because everything uses the settings
+        Installation.ImportSettings();
         string? settingsProblem = SettingsFile.Repair();
         Logger.Log($"Started Main method. Arguments: [{args.CommaSeparated()}]");
         ExceptionHandler.Register();
@@ -53,6 +58,14 @@ internal static class Program
         if (!instance.IsFirst)
         {
             Logger.Log("Already running.");
+            if (consoleArgs.Uninstall)
+            {
+                ShowMessage.Information()
+                    .Title(BuildInfo.APP_NAME)
+                    .Text(Language.Pick("Catio is running. Exit it first (right-click its icon), then remove it again.", "Catioが動いています。先にアイコンの右クリックから終了して、もう一度削除してください。"))
+                    .Show(native: true);
+                return;
+            }
             if (!consoleArgs.StartHidden)
             {
                 instance.RequestOpen();
@@ -67,6 +80,17 @@ internal static class Program
             return;
         }
 
+        if (consoleArgs.Uninstall)
+        {
+            Installation.Uninstall();
+            return;
+        }
+        // After an update, the old version is waiting for this process
+        if (!consoleArgs.JustUpdated && !consoleArgs.UpdateFailed && Installation.ContinueFromOwnFolder(args))
+        {
+            return;
+        }
+
         EnableNativeStyles();
         UserInterfaceContext.Install();
 
@@ -74,6 +98,7 @@ internal static class Program
         using MainForm mainForm = new(IsDarkTheme, consoleArgs.JustUpdated)
         {
             UpdateFailed = consoleArgs.UpdateFailed,
+            JustInstalled = consoleArgs.JustInstalled,
             ShowTrayHint = !consoleArgs.StartHidden && !consoleArgs.JustUpdated
         };
         mainForm.Load += (sender, e) => consoleArgs.ProcessArgsAfterMainForm(mainForm.Controller);

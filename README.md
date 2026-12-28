@@ -30,7 +30,7 @@ The mascot is only in the stream while the mouse cursor is over the game.
 
 **[Download Catio.exe](https://github.com/chun7953/catio-app/releases/latest/download/Catio.exe)**
 
-There is no installer. Put `Catio.exe` in a folder where it can stay (for example, a `Catio` folder in Documents) and double-click it.
+Double-click the `Catio.exe` that you downloaded. The first time, it copies itself to its own folder (`%LOCALAPPDATA%\Programs\Catio`) and adds itself to the Start menu, without administrator rights. After that you can delete the downloaded file. From then on, open **Catio** in the Start menu.
 
 The first time, Windows will probably show **"Windows protected your PC"**, because Catio is not signed with a paid certificate. If you downloaded it from this page, select **More info** > **Run anyway**. On PCs where Smart App Control is on, Windows may block Catio completely.
 
@@ -64,7 +64,7 @@ Everything is in the menu of the icon: picture quality (720p 30 fps for Discord,
 
 The menu also shows problems in red. Select the red text to see how to fix them.
 
-If that doesn't help, open an [issue](https://github.com/chun7953/catio-app/issues). If Catio closed with an error, attach `CatioGeneral_stack_trace.txt`, which is next to `Catio.exe`. Please also say which mascot you use. Please don't ask the author of the mascot about Catio.
+If that doesn't help, open an [issue](https://github.com/chun7953/catio-app/issues). If Catio closed with an error, attach `CatioGeneral_stack_trace.txt`, which is in `%LOCALAPPDATA%\Programs\Catio`. Please also say which mascot you use. Please don't ask the author of the mascot about Catio.
 
 ## Updates and privacy
 
@@ -72,9 +72,9 @@ Catio looks for new versions on GitHub and installs them when you are not playin
 
 ## Uninstall
 
-1. Turn off **Automatic start** > **Start Catio with Windows**.
-2. While the mascot is still running, select **Exit Catio**. If Catio was muting the mascot for you, this gives it its normal audio output back. If you delete Catio without doing this, the mascot and other apps made with the same parts may stay silent.
-3. Delete `Catio.exe` and the files next to it that start with `Catio`. The settings are in `%LOCALAPPDATA%\DiscordAudioStream`.
+1. While the mascot is still running, select **Exit Catio**. If Catio was muting the mascot for you, this gives it its normal audio output back. If you delete Catio without doing this, the mascot and other apps made with the same parts may stay silent.
+2. In the **Settings** of Windows, open **Apps** > **Installed apps** and uninstall **Catio**.
+3. Your settings stay on the PC. To remove them too, delete the folder `%LOCALAPPDATA%\DiscordAudioStream`.
 
 ## Support Catio
 

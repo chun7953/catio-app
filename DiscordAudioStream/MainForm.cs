@@ -144,6 +144,8 @@ public partial class MainForm : Form
     /// <summary>Explain where the program is after starting hidden.</summary>
     internal bool ShowTrayHint { get; init; }
 
+    internal bool JustInstalled { get; init; }
+
     internal bool UpdateFailed { get; init; }
 
     /// <summary>Move the stream behind all other windows. Unlike a minimized window, it can still be captured.</summary>
@@ -260,6 +262,10 @@ public partial class MainForm : Form
         Hide();
         Opacity = 1;
         withoutFocus = false;
+        if (JustInstalled)
+        {
+            resident.ShowInstalled();
+        }
         if (ShowTrayHint)
         {
             resident.ShowHowToUse();

@@ -303,6 +303,11 @@ internal sealed class ResidentMode : IDisposable
         }
     }
 
+    public void ShowInstalled()
+    {
+        Toast.Display(form.Icon, 20_000, Language.Pick("Catio is now on this PC", "CatioをこのPCに入れました"), Language.Pick("You can delete the Catio.exe that you downloaded. From now on, open \"Catio\" in the Start menu.", "ダウンロードしたCatio.exeは、消しても大丈夫です。次からは、スタートメニューの「Catio」で開けます。"));
+    }
+
     public void ShowHowToUse()
     {
         if (form.Controller.IsStreaming)

@@ -32,6 +32,16 @@ internal class CommandArguments
                 v => JustUpdated = v != null
             },
             {
+                Installation.UNINSTALL_ARGUMENT.TrimStart('-'),
+                "Remove the program from its own folder.",
+                v => Uninstall = v != null
+            },
+            {
+                "installed",
+                "[Internal] The program has just been copied to its own folder.",
+                v => JustInstalled = v != null
+            },
+            {
                 "update-failed=",
                 "[Internal] The program has returned to the previous version because the build {NUMBER} didn't work.",
                 v =>
@@ -85,6 +95,10 @@ internal class CommandArguments
     public bool StartHidden { get; private set; }
 
     public bool JustUpdated { get; private set; }
+
+    public bool Uninstall { get; private set; }
+
+    public bool JustInstalled { get; private set; }
 
     public bool UpdateFailed { get; private set; }
 

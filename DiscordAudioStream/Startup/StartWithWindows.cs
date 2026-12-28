@@ -18,16 +18,22 @@ internal static class StartWithWindows
         }
         set
         {
-            using RegistryKey key = Registry.CurrentUser.CreateSubKey(RUN_KEY);
             if (value)
             {
                 using Process process = Process.GetCurrentProcess();
-                key.SetValue(BuildInfo.INTERNAL_NAME, $"\"{process.MainModule.FileName}\" --tray");
+                Enable(process.MainModule.FileName);
             }
             else
             {
+                using RegistryKey key = Registry.CurrentUser.CreateSubKey(RUN_KEY);
                 key.DeleteValue(BuildInfo.INTERNAL_NAME, throwOnMissingValue: false);
             }
         }
+    }
+
+    public static void Enable(string programPath)
+    {
+        using RegistryKey key = Registry.CurrentUser.CreateSubKey(RUN_KEY);
+        key.SetValue(BuildInfo.INTERNAL_NAME, $"\"{programPath}\" --tray");
     }
 }

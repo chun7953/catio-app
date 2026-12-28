@@ -75,6 +75,47 @@ internal static class SettingsFile
         }
     }
 
+    /// <summary>Copies the settings to a file, if there are any.</summary>
+    public static void Export(string destination)
+    {
+        try
+        {
+            string current = OpenUserFile().FilePath;
+            if (File.Exists(current))
+            {
+                File.Copy(current, destination, overwrite: true);
+            }
+        }
+        catch (Exception e) when (e is ConfigurationErrorsException or IOException or UnauthorizedAccessException)
+        {
+            Logger.Log("Cannot copy the settings: " + e.Message);
+        }
+    }
+
+    /// <summary>Uses the settings of a file, unless there are others already, and deletes it.</summary>
+    public static void Import(string source)
+    {
+        if (!File.Exists(source))
+        {
+            return;
+        }
+        try
+        {
+            string current = OpenUserFile().FilePath;
+            if (current.Length > 0 && !File.Exists(current))
+            {
+                _ = Directory.CreateDirectory(Path.GetDirectoryName(current));
+                File.Copy(source, current);
+            }
+            File.Delete(source);
+        }
+        catch (Exception e) when (e is ConfigurationErrorsException or IOException or UnauthorizedAccessException)
+        {
+            // Without them, the program starts with the default settings. The logger can't be used yet
+            Console.WriteLine("Cannot import the settings: " + e.Message);
+        }
+    }
+
     // Writes in the settings of the user what Windows only finds in the file next to the program
     private static string? MakeIndependent()
     {

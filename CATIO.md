@@ -13,6 +13,7 @@ This is a modified version of Discord Audio Stream, first modified on 2026-12-25
 - ゲームとマスコットの音を、各アプリから直接取り込む (AudioCapture フォルダ)
 - 操作は通知領域のメニューで行う。元の設定画面と、それだけで使えた機能は取り除いた
 - 初めて使う人への案内 (Guide フォルダ)
+- 初回に専用のフォルダーへ自分をコピーし、スタートメニューに登録する (Startup/Installation.cs)
 - GitHub の最新の Release へ自動で更新する。起動しなければ前の版に戻す (Update フォルダ)
 - 画面の言葉は英語と日本語 (Language.cs)
 - アプリ名とアイコンを変えた
