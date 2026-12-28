@@ -327,7 +327,7 @@ internal sealed class ResidentMode : IDisposable
         }
     }
 
-    private static void OpenTipPage()
+    public static void OpenTipPage()
     {
         WebPage.Open("https://ko-fi.com/chun7953");
     }

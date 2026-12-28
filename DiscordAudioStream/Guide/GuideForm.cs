@@ -31,6 +31,7 @@ internal sealed class GuideForm : Form
     private const int HIDE_ROW_TOP = 176;
     private const int AUTOMATIC_ROW_TOP = 224;
     private const int AUDIO_PROBLEM_TOP = 324;
+    private const int TIP_TOP = 356;
 
     private const int FRAME_INTERVAL_MS = 33;
     private const int CHECK_INTERVAL_MS = 1500;
@@ -88,6 +89,7 @@ internal sealed class GuideForm : Form
     private readonly PillButton automaticButton = new() { Visible = false };
     private readonly LinkLabel skipLink = new() { AutoSize = true };
     private readonly LinkLabel audioNotesLink = new() { AutoSize = true, Visible = false };
+    private readonly LinkLabel tipLink = new() { AutoSize = true, Visible = false };
     private readonly LinkLabel languageLink = new() { AutoSize = true };
     private Page page;
     private Pose pose = new(0, true, 0, false);
@@ -132,13 +134,15 @@ internal sealed class GuideForm : Form
         Font = textFont;
         nextButton.Font = boldFont;
 
-        foreach (LinkLabel link in new[] { skipLink, languageLink, audioNotesLink })
+        foreach (LinkLabel link in new[] { skipLink, languageLink, audioNotesLink, tipLink })
         {
             link.BackColor = Color.Transparent;
             link.LinkColor = link.ActiveLinkColor = GuideArt.Gray;
             link.LinkBehavior = LinkBehavior.HoverUnderline;
         }
-        Controls.AddRange(new Control[] { nextButton, backButton, audioButton, companionButton, captureButton, gameAudioButton, catAudioButton, catForUserButton, hideButton, automaticButton, skipLink, languageLink, audioNotesLink });
+        Controls.AddRange(new Control[] { nextButton, backButton, audioButton, companionButton, captureButton, gameAudioButton, catAudioButton, catForUserButton, hideButton, automaticButton, skipLink, languageLink, audioNotesLink, tipLink });
+        // Nothing else tells that it can be pressed
+        tipLink.LinkBehavior = LinkBehavior.AlwaysUnderline;
 
         nextButton.Click += (sender, e) => GoTo(page + 1);
         backButton.Click += (sender, e) => GoTo(page - 1);
@@ -146,6 +150,7 @@ internal sealed class GuideForm : Form
         companionButton.Click += (sender, e) => selectCompanion();
         captureButton.Click += (sender, e) => CompanionNotes.ShowScreenshots(Icon);
         audioNotesLink.LinkClicked += (sender, e) => CompanionNotes.ShowAudio(Icon);
+        tipLink.LinkClicked += (sender, e) => ResidentMode.OpenTipPage();
         AddAudioToggle(gameAudioButton, audioTable.ToggleGameInStream);
         AddAudioToggle(catAudioButton, audioTable.ToggleCatInStream);
         AddAudioToggle(catForUserButton, audioTable.ToggleCatForUser);
@@ -421,6 +426,9 @@ internal sealed class GuideForm : Form
         audioNotesLink.Text = CompanionNotes.AudioTitle;
         audioNotesLink.Visible = page == Page.Audio;
         audioNotesLink.Location = new(ClientSize.Width - ToPixels(MARGIN) - audioNotesLink.PreferredWidth, ToPixels(GetRowTop(3) + 4));
+        tipLink.Text = Language.Pick("If you like me, you can support me with a tip (Ko-fi)", "気に入ってもらえたら、チップで応援できます（Ko-fi）");
+        tipLink.Visible = page == Page.End;
+        tipLink.Location = new((ClientSize.Width - tipLink.PreferredWidth) / 2, ToPixels(TIP_TOP));
         hideButton.Text = GetToggleText(options?.Hidden);
         hideButton.Visible = options != null;
         PlaceRowButton(hideButton, HIDE_ROW_TOP);
@@ -799,7 +807,7 @@ internal sealed class GuideForm : Form
     // The bottom right corner of the screen
     private void DrawTaskbar(Graphics g)
     {
-        const float TOP = 316;
+        const float TOP = 302;
         const float ICON_X = 268;
         RectangleF bar = new(MARGIN * scale, TOP * scale, (WIDTH - (MARGIN * 2)) * scale, 44 * scale);
         GuideArt.DrawBox(g, bar, 8 * scale, GuideArt.Black);
@@ -818,7 +826,7 @@ internal sealed class GuideForm : Form
 
         void DrawClick(Graphics graphics, float left, string click, string action)
         {
-            RectangleF box = new((left - 40) * scale, 206 * scale, 168 * scale, 58 * scale);
+            RectangleF box = new((left - 40) * scale, 194 * scale, 168 * scale, 58 * scale);
             GuideArt.DrawBox(graphics, box, 12 * scale, Color.White);
             TextRenderer.DrawText(graphics, click, textFont, new Rectangle((int)box.X, (int)box.Y + ToPixels(6), (int)box.Width, ToPixels(22)), GuideArt.Gray, CENTER);
             TextRenderer.DrawText(graphics, action, boldFont, new Rectangle((int)box.X, (int)box.Y + ToPixels(28), (int)box.Width, ToPixels(24)), GuideArt.Black, CENTER);
