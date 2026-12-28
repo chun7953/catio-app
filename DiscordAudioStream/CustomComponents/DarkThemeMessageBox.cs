@@ -26,6 +26,13 @@ internal partial class DarkThemeMessageBox : Form
         { DialogResult.Ignore, "Ignore" },
     };
 
+    private static readonly Dictionary<DialogResult, string> japaneseButtonTexts = new()
+    {
+        { DialogResult.Cancel, "キャンセル" },
+        { DialogResult.Yes, "はい" },
+        { DialogResult.No, "いいえ" },
+    };
+
     private static readonly Size labelPadding = new(100, 125);
     private static readonly Size dontShowAgainPadding = new(0, 25);
 
@@ -210,7 +217,7 @@ internal partial class DarkThemeMessageBox : Form
     private void ActivateButton(Button button, DialogResult result)
     {
         button.Visible = true;
-        button.Text = buttonTexts[result];
+        button.Text = japaneseButtonTexts.TryGetValue(result, out string japanese) && Language.IsJapanese ? japanese : buttonTexts[result];
         button.Click += (sender, e) =>
         {
             if (dontShowAgainCheckBox.Checked && result != DialogResult.Cancel)

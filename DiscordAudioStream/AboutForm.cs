@@ -27,6 +27,18 @@ internal partial class AboutForm : Form
         {
             descriptionLabel.Text = "Shows your mascot in game streams.";
         }
+        if (Language.IsJapanese)
+        {
+            Text = "ライセンスと作者";
+            descriptionLabel.Text = (Edition.IsGeneral ? "マスコット" : Companion.Name) + "をゲーム配信に映します。非公式のアプリです。";
+            infoGroup.Text = "情報";
+            updatesLink.Text = "公開した版の一覧";
+            licenseLabel.Text = "ライセンス: GPL-3.0";
+            pagesGroup.Text = "リンク";
+            projectLink.Text = "Catioのページ";
+            issuesLink.Text = "不具合報告";
+            licenseLink.Text = "ライセンス";
+        }
         versionLabel.Text = $"Build {Updater.CurrentBuild?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "?"} ({BuildInfo.Bitness})";
 
         ApplyDarkTheme(darkMode);

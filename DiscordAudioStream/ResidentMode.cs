@@ -1138,7 +1138,7 @@ internal sealed class ResidentMode : IDisposable
                 return;
             }
             bool moved = await ThreadLoads.RunInBackground(
-                "Cat audio check",
+                ThreadLoads.CAT_AUDIO_CHECK,
                 () => AudioOutput.FindCatDevice() is string device && CatAudioRouter.Route(device)
             ).ConfigureAwait(true);
             if (moved)
@@ -1179,7 +1179,7 @@ internal sealed class ResidentMode : IDisposable
     // when the stream or the cat starts, and after changing the settings
     private async Task<bool> NeedsAudioCheck()
     {
-        HashSet<uint> cat = await ThreadLoads.RunInBackground("Cat search", Companion.FindProcesses).ConfigureAwait(true);
+        HashSet<uint> cat = await ThreadLoads.RunInBackground(ThreadLoads.CAT_SEARCH, Companion.FindProcesses).ConfigureAwait(true);
         if (!cat.SetEquals(lastCatProcesses))
         {
             lastCatProcesses = cat;

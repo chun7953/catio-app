@@ -57,9 +57,10 @@ internal static class ExceptionHandler
         }
 
         ShowMessage.Error()
-            .Title(BuildInfo.APP_NAME + " Error")
-            .Text($"Unhandled exception: {exception.Message}")
-            .Text("Click OK to open the generated trace file:")
+            .Title(Pick("Catio Error", "Catioのエラー"))
+            .Text(Pick("Catio has to close because of an error:", "エラーが起きたため、Catioを終了します。"))
+            .Text(exception.Message)
+            .Text(Pick("Click OK to open a file with the details:", "OKを押すと、エラーの詳しい内容を書いたファイルが開きます。"))
             .Text(tracePath)
             .Show();
         OpenFile(tracePath);
@@ -68,11 +69,24 @@ internal static class ExceptionHandler
         {
             Thread.Sleep(500);
             ShowMessage.Question()
-                .Title(BuildInfo.APP_NAME + " Error")
-                .Text("The application crashed before it could finish starting up.")
-                .Text("Do you want to enable debug logging?")
+                .Title(Pick("Catio Error", "Catioのエラー"))
+                .Text(Pick("The error happened while Catio was starting.", "Catioの起動中に起きたエラーです。"))
+                .Text(Pick("Do you want to save a log from now on, to find the cause?", "原因を調べるために、次から動作の記録をファイルに残しますか？"))
                 .IfYes(() => Properties.Settings.Default.OutputLogFile = true)
                 .Show();
+        }
+    }
+
+    // The error may be in the settings, which contain the language
+    private static string Pick(string english, string japanese)
+    {
+        try
+        {
+            return Language.Pick(english, japanese);
+        }
+        catch (System.Configuration.ConfigurationErrorsException)
+        {
+            return english;
         }
     }
 

@@ -7,6 +7,8 @@ namespace DiscordAudioStream;
 /// <summary>Finds out which parts of the program are using the processor.</summary>
 internal static class ThreadLoads
 {
+    public const string CAT_SEARCH = "Cat search";
+    public const string CAT_AUDIO_CHECK = "Cat audio check";
     private const string OTHER = "Other";
     private const int MAX_GROUPS = 8;
 
@@ -19,11 +21,14 @@ internal static class ThreadLoads
         ["Audio capture"] = "音の取り込み",
         ["Audio output"] = "音の出力",
         ["Audio check"] = "音の見張り",
-        ["Cat audio check"] = "猫の音の見張り",
         ["Output check"] = "音の出力先の確認",
         ["Game search"] = "ゲームを探す",
-        ["Cat search"] = "猫を探す",
         ["Menu lists"] = "メニューの一覧",
+        ["Mascot list"] = "マスコットの一覧",
+        ["Mascot icon"] = "マスコットのアイコン",
+        ["Mascot check"] = "マスコットが映るかの確認",
+        ["Yarn windows"] = "毛糸玉の画面を探す",
+        ["Guide checks"] = "案内の確認",
     };
 
     private static readonly ConcurrentDictionary<int, string> names = new();
@@ -95,7 +100,12 @@ internal static class ThreadLoads
 
     private static string Translate(string name)
     {
-        return Language.IsJapanese && japaneseNames.TryGetValue(name, out string japanese) ? japanese : name;
+        return name switch
+        {
+            CAT_SEARCH => Language.Pick($"{Words.CapitalCat} search", $"{Words.Cat}を探す"),
+            CAT_AUDIO_CHECK => Language.Pick($"{Words.CapitalCat} audio check", $"{Words.Cat}の音の見張り"),
+            _ => Language.IsJapanese && japaneseNames.TryGetValue(name, out string japanese) ? japanese : name,
+        };
     }
 
     private static T? TryGet<T>(Func<T> function) where T : class
