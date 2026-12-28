@@ -307,7 +307,7 @@ internal sealed class ResidentMode : IDisposable
     {
         if (form.Controller.IsStreaming)
         {
-            icon.ShowBalloonTip(5000, Language.Pick("The stream window is open", "配信用画面を出しています"), Language.Pick("Select \"Catio\" in Discord or OBS to stream it. Right-click this icon to change the settings.", "DiscordやOBSで「Catio」を選ぶと配信できます。操作は、このアイコンを右クリックします。"), ToolTipIcon.Info);
+            Toast.Display(form.Icon, 5000, Language.Pick("The stream window is open", "配信用画面を出しています"), Language.Pick("Select \"Catio\" in Discord or OBS to stream it. Right-click this icon to change the settings.", "DiscordやOBSで「Catio」を選ぶと配信できます。操作は、このアイコンを右クリックします。"));
         }
         else if (!YarnSwitcher.HasAny && !Settings.Default.SeenGuide)
         {
@@ -315,15 +315,15 @@ internal sealed class ResidentMode : IDisposable
         }
         else if (!YarnSwitcher.HasAny)
         {
-            icon.ShowBalloonTip(5000, Language.Pick("Catio is running", "Catioは常駐しています"), Language.Pick("Left-click this icon and press a ball of yarn to select what to stream.", "このアイコンを左クリックして毛糸玉を押すと、映す画面を選べます。"), ToolTipIcon.Info);
+            Toast.Display(form.Icon, 5000, Language.Pick("Catio is running", "Catioは常駐しています"), Language.Pick("Left-click this icon and press a ball of yarn to select what to stream.", "このアイコンを左クリックして毛糸玉を押すと、映す画面を選べます。"));
         }
         else if (WatchedGames.All.Count == 0)
         {
-            icon.ShowBalloonTip(5000, Language.Pick("Catio is running", "Catioは常駐しています"), Language.Pick("Left-click this icon and press a ball of yarn to select what to stream.", "このアイコンを左クリックして毛糸玉を押すと、映す画面を選べます。"), ToolTipIcon.Info);
+            Toast.Display(form.Icon, 5000, Language.Pick("Catio is running", "Catioは常駐しています"), Language.Pick("Left-click this icon and press a ball of yarn to select what to stream.", "このアイコンを左クリックして毛糸玉を押すと、映す画面を選べます。"));
         }
         else
         {
-            icon.ShowBalloonTip(5000, Language.Pick("Catio is running", "Catioは常駐しています"), Language.Pick($"Waiting for {GameName}. Right-click this icon to change the settings.", GameName + "が対象です。操作は、このアイコンを右クリックします。"), ToolTipIcon.Info);
+            Toast.Display(form.Icon, 5000, Language.Pick("Catio is running", "Catioは常駐しています"), Language.Pick($"Waiting for {GameName}. Right-click this icon to change the settings.", GameName + "が対象です。操作は、このアイコンを右クリックします。"));
         }
     }
 
@@ -364,12 +364,12 @@ internal sealed class ResidentMode : IDisposable
             return;
         }
         Settings.Default.SeenTrayHint = true;
-        icon.ShowBalloonTip(5000, Language.Pick("Catio is running", "Catioは常駐しています"), Language.Pick("To exit, right-click this icon and select \"Exit Catio\".", "終了するには、このアイコンを右クリックして「Catioを終了」を選びます。"), ToolTipIcon.Info);
+        Toast.Display(form.Icon, 5000, Language.Pick("Catio is running", "Catioは常駐しています"), Language.Pick("To exit, right-click this icon and select \"Exit Catio\".", "終了するには、このアイコンを右クリックして「Catioを終了」を選びます。"));
     }
 
     public void WarnAboutAudio(bool cat)
     {
-        icon.ShowBalloonTip(5000, cat ? Language.Pick($"Could not capture the {Words.Cat} audio", $"{Words.Cat}の音を取り込めませんでした") : Language.Pick("Could not capture the game audio", "ゲームの音を取り込めませんでした"), Language.Pick("The picture and the other audio are still in the stream.", "ほかの音と映像は、そのまま配信に入ります。"), ToolTipIcon.Warning);
+        Toast.Display(form.Icon, 5000, cat ? Language.Pick($"Could not capture the {Words.Cat} audio", $"{Words.Cat}の音を取り込めませんでした") : Language.Pick("Could not capture the game audio", "ゲームの音を取り込めませんでした"), Language.Pick("The picture and the other audio are still in the stream.", "ほかの音と映像は、そのまま配信に入ります。"), warning: true);
     }
 
     public async void StartUpdates(bool justUpdated, bool updateFailed)
@@ -377,11 +377,11 @@ internal sealed class ResidentMode : IDisposable
         updateTimer.Start();
         if (updateFailed)
         {
-            icon.ShowBalloonTip(5000, Language.Pick("Went back to the previous version", "前の版に戻しました"), Language.Pick($"Build {Settings.Default.FailedBuild} did not start, so build {BuildInfo.BUILD_ID} is used.", $"build {Settings.Default.FailedBuild} が起動しなかったため、build {BuildInfo.BUILD_ID} を使います。"), ToolTipIcon.Warning);
+            Toast.Display(form.Icon, 5000, Language.Pick("Went back to the previous version", "前の版に戻しました"), Language.Pick($"Build {Settings.Default.FailedBuild} did not start, so build {BuildInfo.BUILD_ID} is used.", $"build {Settings.Default.FailedBuild} が起動しなかったため、build {BuildInfo.BUILD_ID} を使います。"), warning: true);
         }
         if (justUpdated)
         {
-            icon.ShowBalloonTip(5000, Language.Pick("Catio was updated", "Catioを更新しました"), Language.Pick($"This is build {BuildInfo.BUILD_ID}.", $"build {BuildInfo.BUILD_ID} になりました。"), ToolTipIcon.Info);
+            Toast.Display(form.Icon, 5000, Language.Pick("Catio was updated", "Catioを更新しました"), Language.Pick($"This is build {BuildInfo.BUILD_ID}.", $"build {BuildInfo.BUILD_ID} になりました。"));
             // The old version is waiting for this, see UpdateGuard
             await Task.Delay(WORKS_AFTER_MS).ConfigureAwait(true);
             UpdateGuard.ReportThatItWorks();
@@ -417,7 +417,8 @@ internal sealed class ResidentMode : IDisposable
                 {
                     if (!quiet)
                     {
-                        icon.ShowBalloonTip(5000, Language.Pick("Catio is up to date", "最新版です"), Language.Pick($"You are using build {Updater.CurrentBuild}.", $"build {Updater.CurrentBuild} を使っています。"), ToolTipIcon.Info);
+                        // The user is waiting for the answer
+                        NoticeForm.Display(Language.Pick("Catio is up to date", "最新版です"), Language.Pick($"You are using build {Updater.CurrentBuild}.", $"build {Updater.CurrentBuild} を使っています。"), form.Icon);
                     }
                     return;
                 }
@@ -451,7 +452,15 @@ internal sealed class ResidentMode : IDisposable
             if (!quiet || tokenRejected)
             {
                 string help = tokenRejected ? Language.Pick("The key for test builds is not valid anymore. From now on, Catio uses the public releases.", "テスト版を受け取る鍵が使えなくなりました。これからは公開版で更新します。") : e.Message;
-                icon.ShowBalloonTip(5000, Language.Pick("Could not update Catio", "Catioを更新できませんでした"), help, ToolTipIcon.Warning);
+                string title = Language.Pick("Could not update Catio", "Catioを更新できませんでした");
+                if (quiet)
+                {
+                    Toast.Display(form.Icon, 5000, title, help, warning: true);
+                }
+                else
+                {
+                    NoticeForm.Display(title, help, form.Icon);
+                }
             }
         }
         finally
@@ -460,7 +469,7 @@ internal sealed class ResidentMode : IDisposable
         }
     }
 
-    // Notifications can't be used here, Windows hides them while playing
+    // This needs an answer, so it must not disappear by itself
     private Task<bool> ConfirmInterruption()
     {
         return NoticeForm.Ask(
@@ -521,7 +530,7 @@ internal sealed class ResidentMode : IDisposable
         {
             if (YarnSwitcher.FindOnlyWindow() is not (HWND onlyWindow, string title))
             {
-                icon.ShowBalloonTip(5000, Language.Pick("Select what to stream", "映す画面を選んでください"), Language.Pick("Open the window, left-click this icon and press its ball of yarn.", "画面を開いてから、このアイコンを左クリックして、毛糸玉を押してください。"), ToolTipIcon.Info);
+                Toast.Display(form.Icon, 5000, Language.Pick("Select what to stream", "映す画面を選んでください"), Language.Pick("Open the window, left-click this icon and press its ball of yarn.", "画面を開いてから、このアイコンを左クリックして、毛糸玉を押してください。"));
                 return;
             }
             (window, name) = (onlyWindow, title);
@@ -661,7 +670,7 @@ internal sealed class ResidentMode : IDisposable
 
     public void WarnAboutWindow()
     {
-        icon.ShowBalloonTip(5000, Language.Pick("Could not switch to this window", "この画面には切り替えられませんでした"), Language.Pick("The stream window was closed, so that the wrong picture isn't streamed.", "違う画面を映さないように、配信用画面を閉じました。"), ToolTipIcon.Warning);
+        Toast.Display(form.Icon, 5000, Language.Pick("Could not switch to this window", "この画面には切り替えられませんでした"), Language.Pick("The stream window was closed, so that the wrong picture isn't streamed.", "違う画面を映さないように、配信用画面を閉じました。"), warning: true);
     }
 
     // The name is null if it is one of the games that start automatically
@@ -959,7 +968,7 @@ internal sealed class ResidentMode : IDisposable
         catMissesClicks = await Task.Run(() => Elevation.MissesClicks(current.Cat, current.Game)).ConfigureAwait(true);
         if (catMissesClicks && !clicksWarningShown && !Settings.Default.IgnoreMissedClicks)
         {
-            icon.ShowBalloonTip(10_000, Language.Pick($"The {Words.Cat} may not react to clicks on the game", $"ゲーム上のクリックに{Words.Cat}が反応しないかもしれません"), Language.Pick($"If it doesn't, restart {Companion.Name} as administrator. Right-click the Catio icon and select the red text to see the steps.", $"反応しないときは、{Companion.Name}を管理者として起動し直してください。Catioのアイコンを右クリックして、赤い字を選ぶと手順が出ます。"), ToolTipIcon.Warning);
+            Toast.Display(form.Icon, 10_000, Language.Pick($"The {Words.Cat} may not react to clicks on the game", $"ゲーム上のクリックに{Words.Cat}が反応しないかもしれません"), Language.Pick($"If it doesn't, restart {Companion.Name} as administrator. Right-click the Catio icon and select the red text to see the steps.", $"反応しないときは、{Companion.Name}を管理者として起動し直してください。Catioのアイコンを右クリックして、赤い字を選ぶと手順が出ます。"), warning: true);
         }
         clicksWarningShown = catMissesClicks;
     }
@@ -1069,9 +1078,9 @@ internal sealed class ResidentMode : IDisposable
     {
         if (CatOverlay.IsExcluded && !excludedWarningShown)
         {
-            icon.ShowBalloonTip(10_000, Language.Pick($"The {Words.Cat} is not in the stream", $"{Words.Cat}が配信に映っていません"), Edition.IsGeneral
+            Toast.Display(form.Icon, 10_000, Language.Pick($"The {Words.Cat} is not in the stream", $"{Words.Cat}が配信に映っていません"), Edition.IsGeneral
                 ? Language.Pick($"{Companion.Name} doesn't allow capturing it. Check its settings.", $"{Companion.Name}が、画面の取り込みを許可していません。設定を確認してください。")
-                : Language.Pick($"Turn on \"Show in screenshots\" in the settings of {Companion.Name}.", $"{Companion.Name}の設定で「Show in screenshots」をオンにしてください。"), ToolTipIcon.Warning);
+                : Language.Pick($"Turn on \"Show in screenshots\" in the settings of {Companion.Name}.", $"{Companion.Name}の設定で「Show in screenshots」をオンにしてください。"), warning: true);
         }
         excludedWarningShown = CatOverlay.IsExcluded;
     }
@@ -1143,7 +1152,7 @@ internal sealed class ResidentMode : IDisposable
             silenceCatFailed = true;
             Logger.Log("Failed to change the output device of the cat:");
             Logger.Log(e);
-            icon.ShowBalloonTip(5000, Language.Pick($"Could not change the output device of the {Words.Cat}", $"{Words.Cat}の音の出力先を変えられませんでした"), Language.Pick($"In the volume mixer, select the same output device for {Words.AudioProgram} as in \"Stream audio output\".", $"音量ミキサーで、{Words.AudioProgram}の出力先を「配信用の音の出力先」と同じ機器にしてください。"), ToolTipIcon.Warning);
+            Toast.Display(form.Icon, 5000, Language.Pick($"Could not change the output device of the {Words.Cat}", $"{Words.Cat}の音の出力先を変えられませんでした"), Language.Pick($"In the volume mixer, select the same output device for {Words.AudioProgram} as in \"Stream audio output\".", $"音量ミキサーで、{Words.AudioProgram}の出力先を「配信用の音の出力先」と同じ機器にしてください。"), warning: true);
         }
         finally
         {
@@ -1157,7 +1166,7 @@ internal sealed class ResidentMode : IDisposable
         if (GetAudioProblem() is string problem && !outputWarningShown)
         {
             outputWarningShown = true;
-            icon.ShowBalloonTip(10_000, problem, Language.Pick("Right-click the Catio icon and select the red text to see how to fix it.", "Catioのアイコンを右クリックして、赤い字を選ぶと直し方が出ます。"), ToolTipIcon.Warning);
+            Toast.Display(form.Icon, 10_000, problem, Language.Pick("Right-click the Catio icon and select the red text to see how to fix it.", "Catioのアイコンを右クリックして、赤い字を選ぶと直し方が出ます。"), warning: true);
         }
     }
 
@@ -1241,7 +1250,7 @@ internal sealed class ResidentMode : IDisposable
             return;
         }
         reporting = true;
-        icon.ShowBalloonTip(LISTEN_MS, Language.Pick("Checking the picture and the audio for 15 seconds", "15秒間、映像と音を調べます"), Language.Pick("Click inside the game a few times in the meantime.", "その間に、ゲームの中を何度かクリックしてください。"), ToolTipIcon.Info);
+        Toast.Display(form.Icon, LISTEN_MS, Language.Pick("Checking the picture and the audio for 15 seconds", "15秒間、映像と音を調べます"), Language.Pick("Click inside the game a few times in the meantime.", "その間に、ゲームの中を何度かクリックしてください。"));
         // The report itself also uses the processor
         string video = StatusReport.Picture;
         string loads = await Task.Run(() => ThreadLoads.Measure(MEASURE_MS)).ConfigureAwait(true);
