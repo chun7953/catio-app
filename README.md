@@ -146,7 +146,7 @@ Your Catio settings stay on the PC. To remove them too, delete the folder `%LOCA
 
 ## Support Catio
 
-Catio is free, including all of its features. If you like it, you can say thanks for the software in one of these ways:
+Catio is free, including all of its features. If you like it, you can support it in one of these ways:
 
 - [Ko-fi](https://ko-fi.com/chun7953): leave a tip. No GitHub account is needed.
 - [GitHub Sponsors](https://github.com/sponsors/chun7953): sponsor its development. A GitHub account is needed.
