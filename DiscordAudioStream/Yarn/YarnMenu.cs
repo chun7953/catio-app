@@ -15,6 +15,10 @@ internal sealed class YarnMenu : ToolStripMenuItem
         _ = DropDownItems.Add(InvertLabelsItem);
         _ = DropDownItems.Add(new ToolStripSeparator());
         DropDownItems.AddRange(ballItems);
+        foreach (ToolStripMenuItem ballItem in ballItems)
+        {
+            ResidentMode.OpenOnHover(ballItem);
+        }
     }
 
     /// <summary>Whether the black and the yellow of the names are swapped.</summary>

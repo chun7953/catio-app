@@ -159,6 +159,7 @@ internal sealed class ResidentMode : IDisposable
         qualityItem.DropDownItems.AddRange(new ToolStripItem[] { qualityTable, new ToolStripSeparator(), qualityTable.DiscordAdvice, qualityTable.VideoAdvice });
         companion = CreateCompanionSelector();
         audioMenu.DropDownItems.AddRange(new ToolStripItem[] { audioTable, new ToolStripSeparator(), audioOutputItem, companion.AudioNotes });
+        OpenOnHover(audioOutputItem);
         displayMenu.DropDownItems.AddRange(new ToolStripItem[] { hideItem, peekItem, cursorItem, new ToolStripSeparator(), gpuItem });
         startMenu.DropDownItems.AddRange(new ToolStripItem[] { autoShowItem, startWithWindowsItem });
         helpMenu.DropDownItems.AddRange(new ToolStripItem[] { guideItem, clicksHelpItem, audioReportItem });
@@ -566,6 +567,21 @@ internal sealed class ResidentMode : IDisposable
         {
             parent.DropDownItems[0].Dispose();
         }
+    }
+
+    /// <summary>
+    /// For the items with a list that are inside of a submenu. Windows Forms doesn't open the list if the mouse goes over
+    /// another item of the first menu on its way to the submenu, because it is still waiting for that item.
+    /// </summary>
+    internal static void OpenOnHover(ToolStripMenuItem item)
+    {
+        item.MouseHover += (sender, e) =>
+        {
+            if (item.Enabled && !item.DropDown.Visible)
+            {
+                item.ShowDropDown();
+            }
+        };
     }
 
     internal static string GetShortTitle(string title)

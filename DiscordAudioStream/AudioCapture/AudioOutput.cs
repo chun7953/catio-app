@@ -64,16 +64,14 @@ internal static class AudioOutput
 
     private static AudioProblem FindProblem(AudioScan scan, string? outputId)
     {
-        // The installer of VB-CABLE may do this
-        if (scan.Devices.Any(d => d.Id == scan.DefaultDeviceId && AppAudio.IsVirtualCable(d.Name)))
-        {
-            return AudioProblem.EverythingSilenced;
-        }
+        // The installer of VB-CABLE may do this. If Catio doesn't need that device, the user may want it
+        bool isCableDefault = scan.Devices.Any(d => d.Id == scan.DefaultDeviceId && AppAudio.IsVirtualCable(d.Name));
+        AudioProblem catAudible = isCableDefault ? AudioProblem.EverythingSilenced : AudioProblem.CatAudible;
         if (!Properties.Settings.Default.StreamGameAudio && !Properties.Settings.Default.StreamCatAudio)
         {
             // The user wants a silent stream, but the cat may still have to be moved to another device
             bool audible = FindCatDevice() == null || (SilentMonitor.IsSelection(SelectedId) && SilentMonitor.HasFailed);
-            return Properties.Settings.Default.SilenceCat && audible ? AudioProblem.CatAudible : AudioProblem.None;
+            return Properties.Settings.Default.SilenceCat && audible ? catAudible : AudioProblem.None;
         }
         if (outputId == null)
         {
@@ -83,6 +81,10 @@ internal static class AudioOutput
         {
             return SilentMonitor.HasFailed ? AudioProblem.Audible : AudioProblem.None;
         }
+        if (isCableDefault && outputId == scan.DefaultDeviceId)
+        {
+            return AudioProblem.EverythingSilenced;
+        }
         if (AppAudio.IsVirtualCable(scan.Devices.First(d => d.Id == outputId).Name))
         {
             return AudioProblem.None;
@@ -91,7 +93,7 @@ internal static class AudioOutput
         {
             return AudioProblem.Audible;
         }
-        return Properties.Settings.Default.SilenceCat && FindCatDevice() == null ? AudioProblem.CatAudible : AudioProblem.None;
+        return Properties.Settings.Default.SilenceCat && FindCatDevice() == null ? catAudible : AudioProblem.None;
     }
 
     // If the game or another program is playing there, the user is probably listening

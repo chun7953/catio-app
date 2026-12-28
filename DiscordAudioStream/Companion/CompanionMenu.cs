@@ -23,6 +23,7 @@ internal static class CompanionMenu
         if (others.Count > 0)
         {
             ToolStripMenuItem othersItem = new(Language.Pick("It's not in the list", "一覧にないとき"));
+            ResidentMode.OpenOnHover(othersItem);
             foreach (CompanionList.Program program in others)
             {
                 _ = othersItem.DropDownItems.Add(CreateItem(program, select));

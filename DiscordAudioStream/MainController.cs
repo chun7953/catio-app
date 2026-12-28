@@ -218,13 +218,11 @@ public class MainController : IDisposable
     private void PreparePreviewSize()
     {
         Size size = WindowGeometry.GetStreamSize(captureState.WindowHandle);
-        if (!size.IsEmpty)
+        lock (frameSizeLock)
         {
-            lock (frameSizeLock)
-            {
-                lastCapturedFrameSize = size;
-                SetPreviewSize(size);
-            }
+            // If it's unknown, the first frame must change it, even if it's like the last one of the previous stream
+            lastCapturedFrameSize = size;
+            SetPreviewSize(size);
         }
     }
 

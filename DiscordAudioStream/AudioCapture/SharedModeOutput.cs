@@ -87,7 +87,10 @@ internal sealed class SharedModeOutput : IWavePlayer
     {
         _ = stop.Set();
         bool stopped = thread == null || thread.Join(1000);
-        thread = null;
+        if (stopped)
+        {
+            thread = null;
+        }
         return stopped;
     }
 
