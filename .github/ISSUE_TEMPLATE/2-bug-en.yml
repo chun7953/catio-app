@@ -10,7 +10,7 @@ body:
 
         **Everyone can see what you write and attach here.** Please don't include anything personal, such as names, email addresses or chat messages. Check your pictures too.
 
-        Only the field marked as required is needed. If you don't know something, leave it empty.
+        Only "What happened?" is required. If you don't know something, leave it empty.
   - type: textarea
     id: problem
     attributes:
