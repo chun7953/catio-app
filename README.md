@@ -94,7 +94,9 @@ Right-click the Catio icon to open the menu. You can change all of these there:
 
 When Catio finds a problem, it shows it in red in the menu. If the text says "click to fix", select it to see what to do.
 
-If you still need help, open an [issue](https://github.com/chun7953/catio-app/issues) (you need a GitHub account). Please say which mascot you use. If Catio closed with an error, also attach the file `CatioGeneral_stack_trace.txt` from `%LOCALAPPDATA%\Programs\Catio`. Catio creates this file by itself when there is an error.
+If you still need help, use the **[problem report form](https://github.com/chun7953/catio-app/issues/new?template=2-bug-en.yml)**. You need a GitHub account. Everyone can see what you write there, so please don't include anything personal.
+
+If Catio closed with an error, also attach the file `CatioGeneral_stack_trace.txt` from `%LOCALAPPDATA%\Programs\Catio`. Catio creates this file by itself when there is an error.
 
 Please don't contact the author of the mascot about Catio.
 

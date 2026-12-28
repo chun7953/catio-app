@@ -95,7 +95,9 @@ Catioのアイコンを右クリックすると、メニューが出ます。次
 
 Catioが問題を見つけると、メニューに赤い文字で表示します。「クリックで直し方」と書いてあるものは、押すと直し方が出ます。
 
-それでも直らないときは、[Issues](https://github.com/chun7953/catio-app/issues)に日本語で書いてください(GitHubのアカウントが必要です)。使っているマスコットの名前も書いてもらえると助かります。Catioがエラーで終了したときは、`%LOCALAPPDATA%\Programs\Catio`の中にある`CatioGeneral_stack_trace.txt`というファイルも付けてください。このファイルは、エラーのときにCatioが自動で作ります。
+それでも直らないときは、**[不具合の報告フォーム](https://github.com/chun7953/catio-app/issues/new?template=1-bug-ja.yml)**から知らせてください。日本語で書けます。GitHubのアカウントが必要です。書いた内容はだれでも見られるので、個人的なことは書かないでください。
+
+Catioがエラーで終了したときは、`%LOCALAPPDATA%\Programs\Catio`の中にある`CatioGeneral_stack_trace.txt`というファイルも付けてください。このファイルは、エラーのときにCatioが自動で作ります。
 
 Catioのことを、マスコットの作者に問い合わせるのはお控えください。
 

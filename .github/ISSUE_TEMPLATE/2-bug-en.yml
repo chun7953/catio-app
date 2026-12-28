@@ -1,0 +1,65 @@
+name: Report a problem (English)
+description: Tell us when Catio doesn't work as it should.
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for telling us. First, please check if your problem is already in [If something doesn't work](https://github.com/chun7953/catio-app#if-something-doesnt-work).
+
+        **Everyone can see what you write and attach here.** Please don't include anything personal, such as names, email addresses or chat messages. Check your pictures too.
+
+        Only the field marked as required is needed. If you don't know something, leave it empty.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: If you saw a message, please include it. You can also attach pictures.
+      placeholder: "Example: the game is in the stream, but the mascot is not"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What were you doing at that moment?
+      placeholder: "Example: I started the game, pressed a ball of yarn and shared my screen in Discord"
+  - type: input
+    id: build
+    attributes:
+      label: Build number of Catio
+      description: Right-click the Catio icon. The number is in "About Catio (build ...)".
+      placeholder: "Example: build 8"
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Version of Windows
+      options:
+        - Windows 11
+        - Windows 10
+        - I don't know
+  - type: input
+    id: mascot
+    attributes:
+      label: Your mascot (desktop pet)
+      description: The name of the app.
+  - type: input
+    id: game
+    attributes:
+      label: The game or app that you wanted to show
+  - type: dropdown
+    id: streaming
+    attributes:
+      label: The app that you stream with
+      multiple: true
+      options:
+        - Discord
+        - OBS
+        - Another app
+  - type: textarea
+    id: report
+    attributes:
+      label: Result of "Check the picture and the audio"
+      description: |
+        This helps with picture and audio problems. Right-click the Catio icon and select "Help" > "Check the picture and the audio (15 seconds)". The result appears after about 15 seconds. A picture of it is enough.
+        The result contains the names of the apps that play audio and of your audio devices, such as speakers and earphones. If you don't want to show some of them, remove them first.

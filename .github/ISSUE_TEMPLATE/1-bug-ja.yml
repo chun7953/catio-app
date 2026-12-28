@@ -1,0 +1,65 @@
+name: 不具合の報告（日本語）
+description: Catioがうまく動かないときは、こちらから知らせてください。
+title: "[不具合] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        知らせてくれてありがとうございます。先に、[うまくいかないとき](https://github.com/chun7953/catio-app/blob/main/README.ja.md#うまくいかないとき)に同じことが載っていないか見てみてください。
+
+        **ここに書いたことや付けた画像は、だれでも見られます。** 名前、メールアドレス、チャットの内容など、個人的なことは書かないでください。画像に写っていないかも確かめてください。
+
+        「必須」と付いているところだけ書けば送れます。分からないところは空けたままで大丈夫です。
+  - type: textarea
+    id: problem
+    attributes:
+      label: 何が起きましたか？
+      description: 画面に出たメッセージがあれば、それも書いてください。画像も付けられます。
+      placeholder: "例: 配信にゲームは映るけれど、マスコットが映らない"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: そのとき、何をしていましたか？
+      placeholder: "例: ゲームを開いてから毛糸玉を押して、Discordで画面共有を始めた"
+  - type: input
+    id: build
+    attributes:
+      label: Catioのビルド番号
+      description: Catioのアイコンを右クリックすると、「Catioについて（build 〇）」に番号が出ます。
+      placeholder: "例: build 8"
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Windowsの種類
+      options:
+        - Windows 11
+        - Windows 10
+        - 分からない
+  - type: input
+    id: mascot
+    attributes:
+      label: 使っているマスコット（デスクトップペット）
+      description: アプリの名前を書いてください。
+  - type: input
+    id: game
+    attributes:
+      label: 映そうとしたゲームやアプリ
+  - type: dropdown
+    id: streaming
+    attributes:
+      label: 配信に使っているアプリ
+      multiple: true
+      options:
+        - Discord
+        - OBS
+        - そのほか
+  - type: textarea
+    id: report
+    attributes:
+      label: 「映像と音の状態を調べる」の結果
+      description: |
+        映像や音の不具合のときに、あると助かります。Catioのアイコンを右クリックして、「困ったとき」→「映像と音の状態を調べる（15秒）」を選びます。15秒ほど待つと結果が出ます。結果の画面の画像を付けてもらえれば大丈夫です。
+        結果には、音を出しているアプリの名前と、スピーカーやイヤホンなどの機器の名前が入ります。見せたくない名前があれば、消してから付けてください。
