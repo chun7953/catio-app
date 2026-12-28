@@ -495,7 +495,7 @@ internal sealed class GuideForm : Form
             ),
             Page.Yarn when yarn.IsOut => (
                 Language.Pick("Press any ball of yarn", "好きな毛糸玉を押してください"),
-                Language.Pick("Select your game in the list. That ball will remember it.", "開いている画面の一覧から、ゲームを選びます。\nその玉が、画面を覚えます。")
+                Language.Pick("Select your game in the list. Other windows are fine too.\nThat ball will remember it.", "開いている画面の一覧から、ゲームを選びます。\nゲーム以外の画面でも大丈夫です。その玉が、画面を覚えます。")
             ),
             Page.Yarn => (
                 Language.Pick("Press my icon", "アイコンを押してみてください"),
@@ -755,7 +755,7 @@ internal sealed class GuideForm : Form
         {
             DrawRow(
                 g, AUTOMATIC_ROW_TOP, automatic ? true : null,
-                Language.Pick("Open it when this window starts", "この画面を開いたら、自動で映す"),
+                Language.Pick("Open it when the game starts", "ゲームを開いたら、自動で映す"),
                 Language.Pick("Next time you don't need the balls of yarn.", "次からは、毛糸玉を押さなくても映ります。")
             );
         }
