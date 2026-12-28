@@ -108,7 +108,7 @@ internal static class Updater
         using ZipArchive archive = new(new MemoryStream(zip), ZipArchiveMode.Read);
         try
         {
-            ReplaceFile(archive, "Catio.exe.config", programPath + ".config");
+            // The older versions also need Catio.exe.config in the file, or they can't update. See SettingsFile
             ReplaceFile(archive, "Catio.exe", programPath);
         }
         catch
@@ -173,6 +173,11 @@ internal static class Updater
             {
                 Logger.Log("Old version is still in use, it will be deleted later: " + file);
             }
+        }
+        // The tests change it
+        if (CurrentBuild != null)
+        {
+            SettingsFile.DeleteProgramConfig(programPath);
         }
     }
 
