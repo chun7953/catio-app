@@ -49,6 +49,11 @@ Catio remembers the balls. If you right-click the icon and turn on **Open the st
 
 Everything is in the menu of the icon: picture quality (720p 30 fps for Discord, 1080p 60 fps for OBS), audio (a table shows whether you and the stream hear the game and the mascot), automatic start with Windows, and language (**Language / 言語**).
 
+## If your PC slows down
+
+- Turn off **Open the stream window when it starts** for your balls of yarn, and press a ball just before you stream. When you finish, press the spinning ball again to close the stream window. While it's closed, Catio doesn't capture the game.
+- Set **Quality** to **For Discord (720p, 30 fps)**.
+
 ## If something doesn't work
 
 | Problem | What to do |
