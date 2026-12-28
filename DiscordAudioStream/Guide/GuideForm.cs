@@ -522,7 +522,7 @@ internal sealed class GuideForm : Form
             ),
             Page.Yarn when yarn.IsOut => (
                 Language.Pick("Press any ball of yarn", "好きな毛糸玉を押してください"),
-                Language.Pick("Select your game in the list. Other windows are fine too.\nThat ball will remember it.", "開いている画面の一覧から、ゲームを選びます。\nゲーム以外の画面でも大丈夫です。その玉が、画面を覚えます。")
+                Language.Pick("Select your game in the list. Other windows are fine too.\nThat ball will remember it.", "一覧から、ゲームを選びます。ゲーム以外でも大丈夫です。\n選んだ画面は、その玉に登録されます。")
             ),
             Page.Yarn => (
                 Language.Pick("Press my icon", "アイコンを押してみてください"),
@@ -546,7 +546,7 @@ internal sealed class GuideForm : Form
             ),
             Page.Register => (
                 Language.Pick("It's handy to add me as a game", "ゲームに登録すると便利です"),
-                Language.Pick("Do this after sharing me once. Next time, you can start from \"Catio\" at the bottom left of Discord.", "一度選んだあとの、おすすめです。登録すると次からは、\nDiscordの左下に出る「Catio」から、すぐ配信できます。")
+                Language.Pick("Do this after sharing me once. Next time, you can start from \"Catio\" at the bottom left of Discord.", "一度「Catio」を共有したあとに、やってみてください。\n次からは、Discordの左下の「Catio」から、すぐ配信できます。")
             ),
             _ => (
                 Language.Pick("That's all!", "これで準備はおしまいです"),

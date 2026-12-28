@@ -305,7 +305,7 @@ internal sealed class ResidentMode : IDisposable
 
     public void ShowInstalled()
     {
-        Toast.Display(form.Icon, 20_000, Language.Pick("Catio is now on this PC", "CatioをこのPCに入れました"), Language.Pick("You can delete the Catio.exe that you downloaded. From now on, open \"Catio\" in the Start menu.", "ダウンロードしたCatio.exeは、消しても大丈夫です。次からは、スタートメニューの「Catio」で開けます。"));
+        Toast.Display(form.Icon, 20_000, Language.Pick("Catio is installed", "Catioをインストールしました"), Language.Pick("You can delete the Catio.exe that you downloaded. From now on, open \"Catio\" in the Start menu.", "ダウンロードしたCatio.exeは、消しても大丈夫です。次からは、スタートメニューの「Catio」で開けます。"));
     }
 
     public void ShowHowToUse()
@@ -320,15 +320,15 @@ internal sealed class ResidentMode : IDisposable
         }
         else if (!YarnSwitcher.HasAny)
         {
-            Toast.Display(form.Icon, 5000, Language.Pick("Catio is running", "Catioは常駐しています"), Language.Pick("Left-click this icon and press a ball of yarn to select what to stream.", "このアイコンを左クリックして毛糸玉を押すと、映す画面を選べます。"));
+            Toast.Display(form.Icon, 5000, Language.Pick("Catio is running", "Catioは起動しています"), Language.Pick("Left-click this icon and press a ball of yarn to select what to stream.", "このアイコンを左クリックして毛糸玉を押すと、映す画面を選べます。"));
         }
         else if (WatchedGames.All.Count == 0)
         {
-            Toast.Display(form.Icon, 5000, Language.Pick("Catio is running", "Catioは常駐しています"), Language.Pick("Left-click this icon and press a ball of yarn to select what to stream.", "このアイコンを左クリックして毛糸玉を押すと、映す画面を選べます。"));
+            Toast.Display(form.Icon, 5000, Language.Pick("Catio is running", "Catioは起動しています"), Language.Pick("Left-click this icon and press a ball of yarn to select what to stream.", "このアイコンを左クリックして毛糸玉を押すと、映す画面を選べます。"));
         }
         else
         {
-            Toast.Display(form.Icon, 5000, Language.Pick("Catio is running", "Catioは常駐しています"), Language.Pick($"Waiting for {GameName}. Right-click this icon to change the settings.", GameName + "が対象です。操作は、このアイコンを右クリックします。"));
+            Toast.Display(form.Icon, 5000, Language.Pick("Catio is running", "Catioは起動しています"), Language.Pick($"Waiting for {GameName}. Right-click this icon to change the settings.", GameName + "が開くのを待っています。設定を変えるには、このアイコンを右クリックしてください。"));
         }
     }
 
@@ -369,7 +369,7 @@ internal sealed class ResidentMode : IDisposable
             return;
         }
         Settings.Default.SeenTrayHint = true;
-        Toast.Display(form.Icon, 5000, Language.Pick("Catio is running", "Catioは常駐しています"), Language.Pick("To exit, right-click this icon and select \"Exit Catio\".", "終了するには、このアイコンを右クリックして「Catioを終了」を選びます。"));
+        Toast.Display(form.Icon, 5000, Language.Pick("Catio is running", "Catioは起動しています"), Language.Pick("To exit, right-click this icon and select \"Exit Catio\".", "終了するには、このアイコンを右クリックして「Catioを終了」を選びます。"));
     }
 
     public void WarnAboutAudio(bool cat)
