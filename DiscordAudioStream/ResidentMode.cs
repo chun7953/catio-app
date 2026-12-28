@@ -76,13 +76,8 @@ internal sealed class ResidentMode : IDisposable
     private readonly ToolStripMenuItem autoShowItem = new();
     private readonly ToolStripMenuItem startWithWindowsItem = new();
 
-    // Change the values here to adjust the qualities of the menu
-    private static readonly (string English, string Japanese, ScaleMode Scale, int Framerate)[] qualities =
-    {
-        ("For Discord (720p, 30 fps)", "Discord用（720p・30fps）", ScaleMode.Fixed720p, 30),
-        ("For OBS and YouTube (1080p, 60 fps)", "OBS・YouTube用（1080p・60fps）", ScaleMode.Fixed1080p, 60),
-    };
     private readonly ToolStripMenuItem qualityItem = new();
+    private readonly QualityTable qualityTable;
     private readonly ToolStripMenuItem gpuItem = new();
     private readonly ToolStripMenuItem hideItem = new();
     private readonly ToolStripMenuItem peekItem = new();
@@ -160,11 +155,13 @@ internal sealed class ResidentMode : IDisposable
                 RestartStreamAudio();
             }
         );
+        qualityTable = new(form.Controller, RefreshOptions);
+        qualityItem.DropDownItems.AddRange(new ToolStripItem[] { qualityTable, new ToolStripSeparator(), qualityTable.DiscordAdvice, qualityTable.VideoAdvice });
         companion = CreateCompanionSelector();
         audioMenu.DropDownItems.AddRange(new ToolStripItem[] { audioTable, new ToolStripSeparator(), audioOutputItem, companion.AudioNotes });
-        displayMenu.DropDownItems.AddRange(new ToolStripItem[] { hideItem, peekItem, cursorItem });
+        displayMenu.DropDownItems.AddRange(new ToolStripItem[] { hideItem, peekItem, cursorItem, new ToolStripSeparator(), gpuItem });
         startMenu.DropDownItems.AddRange(new ToolStripItem[] { autoShowItem, startWithWindowsItem });
-        helpMenu.DropDownItems.AddRange(new ToolStripItem[] { guideItem, clicksHelpItem, audioReportItem, gpuItem });
+        helpMenu.DropDownItems.AddRange(new ToolStripItem[] { guideItem, clicksHelpItem, audioReportItem });
         aboutMenu.DropDownItems.AddRange(new ToolStripItem[] { updateItem, aboutItem, new ToolStripSeparator(), tipItem, sponsorItem });
         languageMenu.DropDownItems.AddRange(new ToolStripItem[] { englishItem, japaneseItem });
         englishItem.Click += (sender, e) => SetLanguage(Language.ENGLISH);
@@ -187,12 +184,6 @@ internal sealed class ResidentMode : IDisposable
         hideItem.Click += (sender, e) => ToggleHidden();
         peekItem.Click += (sender, e) => form.Controller.Placement.Peeking = !form.Controller.Placement.Peeking;
         cursorItem.Click += (sender, e) => form.Controller.SetCapturingCursor(!Settings.Default.CaptureCursor);
-        foreach ((_, _, ScaleMode scale, int framerate) in qualities)
-        {
-            ToolStripMenuItem item = new();
-            item.Click += (sender, e) => form.Controller.SetQuality(scale, framerate);
-            _ = qualityItem.DropDownItems.Add(item);
-        }
         foreach (ToolStripMenuItem toggle in toggles)
         {
             // It is the last handler, the setting has already been changed
@@ -777,15 +768,7 @@ internal sealed class ResidentMode : IDisposable
         displayMenu.Text = Language.Pick("Display", "表示");
         startMenu.Text = Language.Pick("Automatic start", "自動起動");
         helpMenu.Text = Language.Pick("Help", "困ったとき");
-        for (int i = 0; i < qualities.Length; i++)
-        {
-            qualityItem.DropDownItems[i].Text = GetName(qualities[i]);
-        }
-    }
-
-    private static string GetName((string English, string Japanese, ScaleMode Scale, int Framerate) quality)
-    {
-        return Language.Pick(quality.English, quality.Japanese);
+        qualityTable.RefreshTexts();
     }
 
     private void RefreshMenu()
@@ -812,15 +795,8 @@ internal sealed class ResidentMode : IDisposable
         cursorItem.Checked = Settings.Default.CaptureCursor;
         audioTable.RefreshChecks();
         RefreshVolume();
-        for (int i = 0; i < qualities.Length; i++)
-        {
-            bool selected = IsSelected(qualities[i]);
-            ((ToolStripMenuItem)qualityItem.DropDownItems[i]).Checked = selected;
-            if (selected)
-            {
-                qualityItem.Text = Language.Pick("Quality: ", "画質: ") + GetName(qualities[i]);
-            }
-        }
+        qualityTable.RefreshChecks();
+        qualityItem.Text = Language.Pick("Quality: ", "画質: ") + QualityTable.Current;
         englishItem.Checked = !Language.IsJapanese;
         japaneseItem.Checked = Language.IsJapanese;
         autoShowItem.Checked = Settings.Default.AutoShowStream;
@@ -837,11 +813,6 @@ internal sealed class ResidentMode : IDisposable
     {
         bool streaming = form.Controller.IsStreaming;
         audioTable.RefreshVolumes(streaming ? form.Controller.GameVolume : null, streaming ? form.Controller.CatVolume : null);
-    }
-
-    private static bool IsSelected((string English, string Japanese, ScaleMode Scale, int Framerate) quality)
-    {
-        return Settings.Default.ScaleIndex == (int)quality.Scale && Settings.Default.CaptureFramerate == quality.Framerate;
     }
 
     private void RefreshStatus()

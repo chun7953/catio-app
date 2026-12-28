@@ -8,7 +8,8 @@ namespace DiscordAudioStream;
 internal static class StatusReport
 {
     /// <summary>How the last frames were displayed.</summary>
-    public static string Picture => FrameStats.LastResult;
+    public static string Picture => FrameStats.LastResult
+        + (Properties.Settings.Default.GpuDisplay ? "" : Language.Pick(" (\"Fix a wrong picture\" is on)", "（「映像が乱れるときの対策」がオン）"));
 
     public static string GetMemory()
     {

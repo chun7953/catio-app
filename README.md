@@ -71,7 +71,7 @@ Just left-click the Catio icon and press the ball that you set up. The balls kee
 
 Right-click the Catio icon to open the menu. You can change all of these there:
 
-- **Quality**: for Discord (720p, 30 fps), or for OBS and YouTube (1080p, 60 fps)
+- **Quality**: choose the size (720p or 1080p) and the smoothness (30 or 60 fps) separately. As a guide, use 720p and 30 fps for Discord, and 1080p and 60 fps for OBS and YouTube.
 - **Audio**: whether you hear the game and the mascot, and whether your stream includes them
 - **Automatic start**: whether Catio starts together with Windows
 - **Language / 言語**: English or Japanese
@@ -79,7 +79,7 @@ Right-click the Catio icon to open the menu. You can change all of these there:
 ## If your PC slows down
 
 - Turn off **Open the stream window when it starts**. Press a ball just before you stream, and when you finish, press the spinning ball again to close the stream window. While it is closed, Catio doesn't capture the game.
-- Set **Quality** to **For Discord (720p, 30 fps)**.
+- Set **Quality** to 720p and 30 fps.
 
 ## If something doesn't work
 
@@ -94,7 +94,8 @@ Right-click the Catio icon to open the menu. You can change all of these there:
 | You can't hear another app (for example, Teams) | If Catio is set so that you don't hear the mascot, other apps that use the same component as the mascot (WebView2, Java, Python...) may go silent too. In the table under **Audio** in the menu, check the box for **Mascot** under **You**. Or, while the mascot is still running, select **Exit Catio** in the menu. |
 | The mascot disappears while you hold a mouse button | Some games, such as FINAL FANTASY XIV, hide the mouse cursor while you hold a button, and the mascot may disappear with it. The game does this, so Catio can't fix it. |
 | The mascot doesn't react when you click in the game | The game may be running as administrator. Exit the mascot app, then right-click it and select **Run as administrator**. |
-| The picture is wrong | In the menu, open **Help** and turn on **Fix a wrong picture**. It uses a little more CPU. |
+| The picture is wrong | In the menu, open **Display** and turn on **Fix a wrong picture**. It uses a little more CPU. |
+| You selected 60 fps, but the stream has fewer | See [If you don't get 60 fps](#if-you-dont-get-60-fps) below. |
 
 When Catio finds a problem, it shows it in red in the menu. If the text says "click to fix", select it to see what to do.
 
@@ -103,6 +104,29 @@ If you still need help, use the **[problem report form](https://github.com/chun7
 If Catio closed with an error, also attach the file `CatioGeneral_stack_trace.txt` from `%LOCALAPPDATA%\Programs\Catio`. Catio creates this file by itself when there is an error.
 
 Please don't contact the author of the mascot about Catio.
+
+### If you don't get 60 fps
+
+How many frames per second Windows gives to Catio depends on your version of Windows and on the refresh rate of the monitor that shows the game.
+
+| Your PC | What happens when you select 60 fps |
+| --- | --- |
+| Windows 11 24H2 or later | You get about 60 fps. |
+| Windows 11 23H2 or earlier, 60, 120 or 240 Hz monitor | You get about 60 fps. |
+| Windows 11 23H2 or earlier, 75 Hz monitor | You get about 38 fps. |
+| Windows 11 23H2 or earlier, 144 Hz monitor | You get about 48 fps. |
+| Windows 11 23H2 or earlier, 165 Hz monitor | You get about 55 fps. |
+
+The numbers for 23H2 and earlier are calculated estimates.
+
+To get 60 fps on 23H2 or earlier, do one of these:
+
+- Use Windows Update to move to Windows 11 24H2 or later.
+- In Windows, open **Settings** > **System** > **Display** > **Advanced display**, and set the refresh rate of the monitor that shows the game to 60 Hz or 120 Hz.
+
+To see your version of Windows, press Windows key + R, type `winver`, and press Enter.
+
+On any PC, if the game itself doesn't run at 60 fps, the stream has the same fps as the game. 30 fps works on any of these PCs.
 
 ## Updates and privacy
 

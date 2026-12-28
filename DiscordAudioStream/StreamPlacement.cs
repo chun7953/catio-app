@@ -185,9 +185,15 @@ internal sealed class StreamPlacement
         }
         Rectangle screen = Screen.FromRectangle(cover).Bounds;
         Rectangle visible = WindowGeometry.GetFrameBounds(form.HWnd());
+        if (visible.Width > screen.Width || visible.Height > screen.Height)
+        {
+            // A stream of 1080p only fits in a screen of the same size without the title bar and the borders. The picture must
+            // be completely inside, otherwise the graphics card can't draw it directly
+            visible = form.RectangleToScreen(form.ClientRectangle);
+        }
         int x = Clamp(cover.X + (cover.Width - visible.Width) / 2, screen.X, screen.Right - visible.Width);
         int y = Clamp(cover.Y + (cover.Height - visible.Height) / 2, screen.Y, screen.Bottom - visible.Height);
-        // Windows adds invisible borders
+        // Windows adds borders, some of them are invisible
         return new Point(x - (visible.X - form.Location.X), y - (visible.Y - form.Location.Y));
     }
 

@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using System.Drawing;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 using CustomComponents;
@@ -293,6 +294,32 @@ public partial class MainForm : Form
             return;
         }
         base.WndProc(ref m);
+
+        const int WM_GETMINMAXINFO = 0x0024;
+        if (m.Msg == WM_GETMINMAXINFO)
+        {
+            // See SetBoundsCore
+            const int MAX_TRACK_SIZE_OFFSET = 4 * 2 * sizeof(int);
+            const int MIN_LIMIT = 4096;
+            Marshal.WriteInt32(m.LParam, MAX_TRACK_SIZE_OFFSET, Math.Max(MIN_LIMIT, Marshal.ReadInt32(m.LParam, MAX_TRACK_SIZE_OFFSET)));
+            Marshal.WriteInt32(m.LParam, MAX_TRACK_SIZE_OFFSET + sizeof(int), Math.Max(MIN_LIMIT, Marshal.ReadInt32(m.LParam, MAX_TRACK_SIZE_OFFSET + sizeof(int))));
+        }
+    }
+
+    // By default, a window can't be much larger than the screens, and the bottom of a stream of 1080p would be cut if there is
+    // only one screen of the same size. Windows Forms has the same limit as Windows, and it can't be changed
+    protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified)
+    {
+        Size limit = SystemInformation.MaxWindowTrackSize;
+        if (!IsHandleCreated || WindowState != FormWindowState.Normal || (width <= limit.Width && height <= limit.Height))
+        {
+            base.SetBoundsCore(x, y, width, height, specified);
+        }
+        else if (Bounds != new Rectangle(x, y, width, height))
+        {
+            SET_WINDOW_POS_FLAGS flags = SET_WINDOW_POS_FLAGS.SWP_NOZORDER | SET_WINDOW_POS_FLAGS.SWP_NOACTIVATE;
+            _ = PInvoke.SetWindowPos(this.HWnd(), HWND.Null, x, y, width, height, flags);
+        }
     }
 
     protected override void OnDeactivate(EventArgs e)

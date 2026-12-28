@@ -340,7 +340,7 @@ public class MainController : IDisposable
         CaptureResizer.SetScaleMode(scale);
         Properties.Settings.Default.ScaleIndex = (int)scale;
         Properties.Settings.Default.CaptureFramerate = framerate;
-        videoCapture?.RefreshFramerate();
+        videoCapture?.RefreshQuality();
         RefreshPreviewSize();
         Logger.Log($"Change quality: {scale}, {framerate} FPS");
     }

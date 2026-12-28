@@ -30,6 +30,14 @@ public class Win10Capture : DirectXCapture
     /// <summary>Time that can be spent waiting for a recent frame. Depends on the framerate of the stream.</summary>
     internal static volatile int MaxWaitMs = 20;
 
+    /// <summary>Framerate of the stream, for the captures that are created from now on.</summary>
+    internal static volatile int StreamFramerate = 30;
+
+    // By default, Windows waits at least 1/60 s between two frames. In a screen of 75 Hz that means every other frame (37.5
+    // per second), so a stream of 60 fps would never have enough. It must be shorter than the interval of 60 to 120 Hz
+    private static readonly TimeSpan minUpdateInterval = TimeSpan.FromMilliseconds(8);
+    private const int DEFAULT_MAX_FRAMERATE = 30;
+
     /// <summary>Size of the captured item in the last frame.</summary>
     public Size ContentSize => new(lastSize.Width, lastSize.Height);
 
@@ -45,8 +53,9 @@ public class Win10Capture : DirectXCapture
     private readonly IDirect3DDevice device;
 
     // Frames: images that Windows keeps in the video memory. At least 2, one of them is being displayed
-    public Win10Capture(GraphicsCaptureItem item, bool captureCursor, int frames = DEFAULT_FRAMES) : base(SharedDevice)
+    public Win10Capture(GraphicsCaptureItem item, bool captureCursor, int frames = DEFAULT_FRAMES, bool onlyRecentFrames = false) : base(SharedDevice)
     {
+        OnlyRecentFrames = onlyRecentFrames;
         this.frames = frames;
         device = GetWinRtDevice(D3DDevice);
         framePool = Direct3D11CaptureFramePool.Create(device, DirectXPixelFormat.B8G8R8A8UIntNormalized, frames, item.Size);
@@ -59,6 +68,13 @@ public class Win10Capture : DirectXCapture
             DisableBorder(session);
         }
 
+        // Only available from Windows 11 24H2
+        if ((OnlyRecentFrames || StreamFramerate > DEFAULT_MAX_FRAMERATE)
+            && ApiInformation.IsPropertyPresent("Windows.Graphics.Capture.GraphicsCaptureSession", "MinUpdateInterval"))
+        {
+            SetMinUpdateInterval(session);
+        }
+
         // Control whether the cursor is enabled
         session.IsCursorCaptureEnabled = captureCursor;
 
@@ -69,6 +85,20 @@ public class Win10Capture : DirectXCapture
     {
         // This must be done in a separate method, otherwise a MethodNotFound will be thrown before any code can be executed
         session.IsBorderRequired = false;
+    }
+
+    private static void SetMinUpdateInterval(GraphicsCaptureSession session)
+    {
+        try
+        {
+            session.MinUpdateInterval = minUpdateInterval;
+        }
+        catch (Exception e)
+        {
+            // The stream works without it, only less smoothly
+            Logger.Log("Failed to set the interval of the capture:");
+            Logger.Log(e);
+        }
     }
 
     protected override void Dispose(bool disposing)
@@ -93,7 +123,7 @@ public class Win10Capture : DirectXCapture
     /// When the framerate of the window is higher than the one of the stream, the waiting frame can be old.
     /// Set this to use a recent one, even if it is necessary to wait a bit.
     /// </summary>
-    public bool OnlyRecentFrames { get; init; }
+    public bool OnlyRecentFrames { get; }
 
     /// <summary>When Windows displayed the last frame, see FrameStats.Now. Requires OnlyRecentFrames.</summary>
     internal double LastFrameTime { get; private set; }

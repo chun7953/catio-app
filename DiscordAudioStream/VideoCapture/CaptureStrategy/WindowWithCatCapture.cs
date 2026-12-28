@@ -56,7 +56,7 @@ public class WindowWithCatCapture : CaptureSource
 
     private Win10Capture StartCapture()
     {
-        return new(CaptureHelper.CreateItemForWindow(windowHandle), captureCursor) { CustomAreaCrop = GetCrop, OnlyRecentFrames = true };
+        return new(CaptureHelper.CreateItemForWindow(windowHandle), captureCursor, onlyRecentFrames: true) { CustomAreaCrop = GetCrop };
     }
 
     // Games always draw another frame after being resized. If the window doesn't, start a new capture to get one

@@ -78,11 +78,7 @@ public class VideoCaptureManager : IDisposable
     {
         this.captureState = captureState;
         // Update the capture state in a separate thread to avoid deadlocks
-        captureState.StateChanged += () =>
-        {
-            sourceOutdated = true;
-            new Thread(UpdateState).Start();
-        };
+        captureState.StateChanged += ReplaceSource;
 
         RefreshFramerate();
         captureThread = CreateCaptureThread();
@@ -123,11 +119,26 @@ public class VideoCaptureManager : IDisposable
         return !frameQueue.IsEmpty || frameReady.WaitOne(timeoutMs);
     }
 
-    public void RefreshFramerate()
+    /// <summary>Must be called after changing the size or the framerate of the stream.</summary>
+    public void RefreshQuality()
+    {
+        RefreshFramerate();
+        // The captures are prepared for a framerate
+        ReplaceSource();
+    }
+
+    private void ReplaceSource()
+    {
+        sourceOutdated = true;
+        new Thread(UpdateState).Start();
+    }
+
+    private void RefreshFramerate()
     {
         framerate = Properties.Settings.Default.CaptureFramerate;
         CaptureIntervalMs = 1000 / framerate;
         Win10Capture.MaxWaitMs = CaptureIntervalMs * 6 / 10;
+        Win10Capture.StreamFramerate = framerate;
     }
 
     private Thread CreateCaptureThread()
