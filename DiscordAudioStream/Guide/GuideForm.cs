@@ -40,6 +40,8 @@ internal sealed class GuideForm : Form
     private const float ROLL_IN_MS = 1100;
     // Time to see the selected ball before the next question
     private const int ROLL_BACK_AFTER_MS = 1500;
+    // The options may appear when the user is already pressing the button
+    private const int SEE_OPTIONS_MS = 800;
 
     private enum Page
     {
@@ -100,6 +102,7 @@ internal sealed class GuideForm : Form
     // Null if it isn't the time to ask
     private Options? options;
     private readonly Stopwatch timeSinceStream = new();
+    private readonly Stopwatch timeSinceOptions = new();
     private AudioSettings audioSettings;
     private bool checking;
 
@@ -145,7 +148,7 @@ internal sealed class GuideForm : Form
         // Nothing else tells that it can be pressed
         tipLink.LinkBehavior = LinkBehavior.AlwaysUnderline;
 
-        nextButton.Click += (sender, e) => GoTo(page + 1);
+        nextButton.Click += (sender, e) => GoNext();
         backButton.Click += (sender, e) => GoTo(page - 1);
         audioButton.Click += (sender, e) => solveAudioProblem();
         companionButton.Click += (sender, e) => selectCompanion();
@@ -259,6 +262,24 @@ internal sealed class GuideForm : Form
     private int ToPixels(float pixels)
     {
         return (int)Math.Round(pixels * scale);
+    }
+
+    private void GoNext()
+    {
+        if (page == Page.Yarn && getStreamTitle() != null)
+        {
+            if (options == null)
+            {
+                // Don't skip the options, they are displayed when the balls are not in front of them
+                yarn.RollBack();
+                RefreshPage();
+            }
+            if (options != null && timeSinceOptions.ElapsedMilliseconds < SEE_OPTIONS_MS)
+            {
+                return;
+            }
+        }
+        GoTo(page + 1);
     }
 
     private void GoTo(Page newPage)
@@ -391,7 +412,12 @@ internal sealed class GuideForm : Form
     {
         audioProblem = checks == null ? null : getAudioProblem();
         streamTitle = getStreamTitle();
-        options = GetOptions();
+        Options? newOptions = GetOptions();
+        if (options == null && newOptions != null)
+        {
+            timeSinceOptions.Restart();
+        }
+        options = newOptions;
         audioSettings = GetAudioSettings();
 
         Text = Language.Pick("Getting started", "はじめてのCatio");
