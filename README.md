@@ -8,6 +8,10 @@ Catio shows the desktop mascot that follows your mouse in your game streams on D
 
 Most mascots are in a separate window, so they don't appear when you share only the game window. Catio makes a stream window with both the game and the mascot. Share that window, and your viewers see both. They don't see anything else on your screen.
 
+<p align="center"><img alt="Pressing the Catio icon makes four balls of yarn roll out, and pressing a ball switches to its window" src="docs/yarn-balls.gif" width="640"></p>
+
+Press a ball of yarn to switch what your stream shows. (This animation is a mockup. The real app may look slightly different.)
+
 > [!IMPORTANT]
 > Catio is an **unofficial** tool. It is not made or supported by the author of any mascot, and it doesn't come with a mascot. You need your own. Please check that its terms allow you to show it in a stream.
 
