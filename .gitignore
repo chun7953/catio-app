@@ -1,0 +1,10 @@
+
+.vs
+DiscordAudioStream/obj
+DiscordAudioStream/bin
+.vs
+.sonarqube
+FodyWeavers.xsd
+out/
+tools/CaptureTest/obj
+tools/CaptureTest/bin

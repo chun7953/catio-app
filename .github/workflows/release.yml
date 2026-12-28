@@ -1,0 +1,45 @@
+# Makes a public release from the latest test build, without building it again. See tools/publish.sh
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      changes:
+        description: What is new in this version (optional)
+        required: false
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: updates
+    - name: Create the release
+      env:
+        GH_TOKEN: ${{ github.token }}
+        CHANGES: ${{ inputs.changes }}
+      run: |
+        set -euo pipefail
+        build=$(jq -e .build latest.json)
+        commit=$(jq -er .commit latest.json)
+        echo "$(jq -er .sha256 latest.json)  Catio.zip" | sha256sum -c
+        unzip -j Catio.zip Catio/Catio.exe
+        {
+          if [ -n "$CHANGES" ]; then printf '%s\n\n' "$CHANGES"; fi
+          echo "Download **Catio.exe** and double-click it. The other files are used by the automatic updates."
+          echo
+          echo "**Catio.exe** をダウンロードしてダブルクリックします。ほかのファイルは自動更新用です。"
+          echo
+          echo "[How to use](https://github.com/$GITHUB_REPOSITORY#readme) / [使い方](https://github.com/$GITHUB_REPOSITORY/blob/main/README.ja.md)"
+          echo
+          echo "SHA-256 of Catio.exe: \`$(sha256sum Catio.exe | cut -d ' ' -f 1)\`"
+        } > notes.md
+        gh release create "build-$build" Catio.exe Catio.zip latest.json \
+          --target "$commit" --title "Catio build $build" --notes-file notes.md --latest
