@@ -758,6 +758,10 @@ internal sealed class ResidentMode : IDisposable
         Settings.Default.Language = language;
         RefreshTexts();
         RefreshMenu();
+        if (guide != null && !guide.IsDisposed)
+        {
+            guide.RefreshPage();
+        }
     }
 
     // The texts that don't depend on anything else

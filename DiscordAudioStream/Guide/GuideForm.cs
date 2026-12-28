@@ -172,11 +172,7 @@ internal sealed class GuideForm : Form
             RefreshPage();
         };
         skipLink.LinkClicked += (sender, e) => Close();
-        languageLink.LinkClicked += (sender, e) =>
-        {
-            this.setLanguage(Language.IsJapanese ? Language.ENGLISH : Language.JAPANESE);
-            RefreshPage();
-        };
+        languageLink.LinkClicked += (sender, e) => this.setLanguage(Language.IsJapanese ? Language.ENGLISH : Language.JAPANESE);
         timer.Tick += (sender, e) => NextFrame();
         RefreshPage();
     }
@@ -408,7 +404,8 @@ internal sealed class GuideForm : Form
 
     // CONTENTS
 
-    private void RefreshPage()
+    /// <summary>Must be called after changing the language too.</summary>
+    public void RefreshPage()
     {
         audioProblem = checks == null ? null : getAudioProblem();
         streamTitle = getStreamTitle();
