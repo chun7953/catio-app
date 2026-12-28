@@ -48,6 +48,7 @@ internal sealed class GuideForm : Form
         Yarn,
         Audio,
         Share,
+        Switch,
         Register,
         End,
     }
@@ -513,6 +514,10 @@ internal sealed class GuideForm : Form
                 Language.Pick("In Discord, share \"Catio\"", "Discordでは「Catio」を選びます"),
                 Language.Pick("When you share your screen, select the window called \"Catio\", not the game.\nIn OBS, use a window capture.", "画面共有で、ゲームではなく「Catio」という画面を選んでください。\nOBSでは「ウィンドウキャプチャ」で選びます。")
             ),
+            Page.Switch => (
+                Language.Pick("You can switch during the stream", "配信中も、画面を切り替えられます"),
+                Language.Pick("Just press another ball of yarn.\nYou don't need to share again in Discord.", "別の毛糸玉を選び直すだけです。\nDiscordで選び直す必要はありません。")
+            ),
             Page.Register => (
                 Language.Pick("It's handy to add me as a game", "ゲームに登録すると便利です"),
                 Language.Pick("Do this after sharing me once. Next time, you can start from \"Catio\" at the bottom left of Discord.", "一度選んだあとの、おすすめです。登録すると次からは、\nDiscordの左下に出る「Catio」から、すぐ配信できます。")
@@ -552,6 +557,9 @@ internal sealed class GuideForm : Form
                 break;
             case Page.Share:
                 DrawShare(g);
+                break;
+            case Page.Switch:
+                DrawSwitch(g);
                 break;
             case Page.Register:
                 DrawRegister(g);
@@ -783,6 +791,30 @@ internal sealed class GuideForm : Form
         }
     }
 
+    private void DrawSwitch(Graphics g)
+    {
+        DrawRow(
+            g, GetRowTop(0), null,
+            Language.Pick("Assign the other window to another ball first", "先に、別の玉へ画面を登録しておく"),
+            Language.Pick("Press an empty ball, or use \"Balls of yarn\" in the menu.", "空きの玉を押すか、メニューの「毛糸玉」で選びます。"), 1
+        );
+        DrawRow(
+            g, GetRowTop(1), null,
+            Language.Pick("Press that ball during the stream", "配信中に、その玉を押す"),
+            Language.Pick("The stream shows the other window.", "配信に映る画面が切り替わります。"), 2
+        );
+        DrawRow(
+            g, GetRowTop(2), false,
+            Language.Pick("Don't press the spinning ball again", "回っている玉は、もう一度押さない"),
+            Language.Pick("That closes the stream window. Do it when you finish.", "配信用画面が閉じます。やめるときに押してください。")
+        );
+        const float SIZE = 40;
+        for (int i = 0; i < balls.Length; i++)
+        {
+            GuideArt.DrawBall(g, balls[i], new((166 + (i * 66)) * scale, (FLOOR - 30) * scale), SIZE * scale, i * 80);
+        }
+    }
+
     // The names are those of Discord
     private void DrawRegister(Graphics g)
     {
@@ -835,7 +867,7 @@ internal sealed class GuideForm : Form
 
     private void DrawPageDots(Graphics g)
     {
-        const float DISTANCE = 15;
+        const float DISTANCE = 13;
         const float SIZE = 7;
         float x = 128;
         float y = HEIGHT - 20 - (BUTTON_HEIGHT / 2);
