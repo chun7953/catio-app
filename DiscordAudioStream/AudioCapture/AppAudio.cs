@@ -207,7 +207,7 @@ internal sealed class AppAudio : IDisposable
         Source? source = null;
         try
         {
-            source = new(processId, name, isStopped: () => disposed);
+            source = new(processId, name, outputId, isStopped: () => disposed);
             source.Start();
             _ = failed.TryRemove(processId, out _);
             Logger.Log($"Capturing the audio of process {processId} ({name})");
@@ -241,14 +241,14 @@ internal sealed class AppAudio : IDisposable
         private int recentPeak;
         private int reportPeak;
 
-        public Source(uint processId, string name, Func<bool> isStopped)
+        public Source(uint processId, string name, string? outputId, Func<bool> isStopped)
         {
             Name = name;
             this.isStopped = isStopped;
             capture = new(processId);
             buffer = new(capture.WaveFormat) { DiscardOnBufferOverflow = true, BufferDuration = TimeSpan.FromSeconds(1) };
             capture.DataAvailable += OnData;
-            output = AudioOutput.Create();
+            output = AudioOutput.Create(outputId);
             output.Init(buffer);
         }
 

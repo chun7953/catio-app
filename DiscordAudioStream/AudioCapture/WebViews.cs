@@ -27,6 +27,21 @@ internal static class WebViews
         return !Edition.IsGeneral || ProcessTree.AddDescendants(CatProcesses.FindRoots()).Overlaps(ProcessTree.FindByName(NAME));
     }
 
+    // Whether the mascot was using it when its audio was moved, even if the mascot has been closed since then
+    private static volatile bool silenced;
+
+    /// <summary>Must be called when the audio of the mascot is moved to another device.</summary>
+    public static void RememberSilenced()
+    {
+        silenced = silenced || MayBeUsedByCat();
+    }
+
+    /// <summary>Whether the audio of other programs that use it may have been moved together with the one of the mascot.</summary>
+    public static bool MayBeSilenced()
+    {
+        return silenced || MayBeUsedByCat();
+    }
+
     /// <summary>All of them, even if they belong to another program.</summary>
     public static List<uint> FindOnDevice(string? deviceId, bool onlyActive)
     {
@@ -48,7 +63,7 @@ internal static class WebViews
     /// <summary>Another program that is playing on the device of the cat, so the user can't hear it. Null if there is none.</summary>
     public static string? FindSilencedProgram(string? catDeviceId)
     {
-        return !MayBeUsedByCat() ? null : FindOnDevice(catDeviceId, onlyActive: true).Select(FindOwner).FirstOrDefault(owner => owner != null);
+        return !MayBeSilenced() ? null : FindOnDevice(catDeviceId, onlyActive: true).Select(FindOwner).FirstOrDefault(owner => owner != null);
     }
 
     // Null if it belongs to the cat, or if it's not known

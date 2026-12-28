@@ -17,6 +17,7 @@ internal sealed class StreamPlacement
     private Point? streamLocation;
     private bool peeking;
     private bool taskbarButtonHidden;
+    private bool followingSize;
     // Where the stream was before minimizing the game. Null if the game is not minimized
     private Point? locationBeforeMinimizing;
 
@@ -76,6 +77,25 @@ internal sealed class StreamPlacement
         if ((IsGameMinimized && !peeking) != locationBeforeMinimizing.HasValue)
         {
             Update();
+        }
+    }
+
+    /// <summary>The window grows from its corner. Without this, it would be out of its place until the next Update.</summary>
+    public void FollowSize()
+    {
+        // Moving it to a screen with another scale changes the size again
+        if (!IsHidden || peeking || followingSize || !form.Controller.IsStreaming)
+        {
+            return;
+        }
+        followingSize = true;
+        try
+        {
+            Update();
+        }
+        finally
+        {
+            followingSize = false;
         }
     }
 

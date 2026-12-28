@@ -233,10 +233,6 @@ public class Win10Capture : DirectXCapture
         {
             frame?.Dispose();
             frame = newer;
-            if (!OnlyRecentFrames)
-            {
-                break;
-            }
         }
         return frame;
     }

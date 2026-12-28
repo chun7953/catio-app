@@ -70,15 +70,25 @@ internal sealed class SharedModeOutput : IWavePlayer
 
     public void Stop()
     {
-        _ = stop.Set();
-        _ = thread?.Join(1000);
-        thread = null;
+        _ = TryStop();
     }
 
     public void Dispose()
     {
-        Stop();
-        stop.Dispose();
+        // Don't dispose the event if the thread is still using it, the exception would close the program
+        if (TryStop())
+        {
+            stop.Dispose();
+        }
+    }
+
+    /// <returns>False if Windows is not answering, so the thread will end later.</returns>
+    private bool TryStop()
+    {
+        _ = stop.Set();
+        bool stopped = thread == null || thread.Join(1000);
+        thread = null;
+        return stopped;
     }
 
     private void Run(IWaveProvider source)

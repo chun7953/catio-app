@@ -27,6 +27,8 @@ internal static class AudioOutput
         Audible,
         /// <summary>There is no device where the cat can be moved to.</summary>
         CatAudible,
+        /// <summary>Windows plays everything on the virtual cable, so the user hears nothing.</summary>
+        EverythingSilenced,
     }
 
     /// <summary>Result of the last check.</summary>
@@ -62,6 +64,11 @@ internal static class AudioOutput
 
     private static AudioProblem FindProblem(AudioScan scan, string? outputId)
     {
+        // The installer of VB-CABLE may do this
+        if (scan.Devices.Any(d => d.Id == scan.DefaultDeviceId && AppAudio.IsVirtualCable(d.Name)))
+        {
+            return AudioProblem.EverythingSilenced;
+        }
         if (!Properties.Settings.Default.StreamGameAudio && !Properties.Settings.Default.StreamCatAudio)
         {
             // The user wants a silent stream, but the cat may still have to be moved to another device
@@ -172,9 +179,9 @@ internal static class AudioOutput
         }
     }
 
-    public static IWavePlayer Create()
+    /// <param name="id">Result of FindDevice. It isn't called again, because the device may have been disconnected since then.</param>
+    public static IWavePlayer Create(string? id)
     {
-        string? id = FindDevice();
         Logger.Log("Playing the audio of the stream on: " + (id ?? "default device"));
         return new SharedModeOutput(id);
     }

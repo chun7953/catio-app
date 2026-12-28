@@ -28,6 +28,8 @@ internal static class Updater
     private const string INFORMATION_FILE = "latest.json";
     private const string PROGRAM_FILE = "Catio.zip";
     private const string OLD_SUFFIX = ".old";
+    private const int RESTORE_ATTEMPTS = 20;
+    private const int RESTORE_INTERVAL_MS = 500;
     // Only used by the automatic tests
     private const string TOKEN_VARIABLE = "CATIO_UPDATE_TOKEN";
 
@@ -106,16 +108,8 @@ internal static class Updater
     public static void Apply(Build build, byte[] zip, string programPath)
     {
         using ZipArchive archive = new(new MemoryStream(zip), ZipArchiveMode.Read);
-        try
-        {
-            // The older versions also need Catio.exe.config in the file, or they can't update. See SettingsFile
-            ReplaceFile(archive, "Catio.exe", programPath);
-        }
-        catch
-        {
-            RestoreOldFiles(programPath);
-            throw;
-        }
+        // The older versions also need Catio.exe.config in the file, or they can't update. See SettingsFile
+        ReplaceFile(archive, "Catio.exe", programPath);
         AppliedBuild = build.Number;
     }
 
@@ -153,10 +147,24 @@ internal static class Updater
     {
         foreach (string file in new[] { programPath + ".config", programPath })
         {
-            if (File.Exists(file + OLD_SUFFIX))
+            RestoreOldFile(file);
+        }
+    }
+
+    // An antivirus may be reading the new file, or Windows may need some time after closing the program
+    private static void RestoreOldFile(string file)
+    {
+        for (int attempt = 1; File.Exists(file + OLD_SUFFIX); attempt++)
+        {
+            try
             {
                 File.Delete(file);
                 File.Move(file + OLD_SUFFIX, file);
+            }
+            catch (Exception e) when (attempt < RESTORE_ATTEMPTS && e is IOException or UnauthorizedAccessException)
+            {
+                Logger.Log("Cannot restore the old version yet: " + e.Message);
+                Thread.Sleep(RESTORE_INTERVAL_MS);
             }
         }
     }

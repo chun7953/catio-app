@@ -16,6 +16,8 @@ public class MainController : IDisposable
 
     private readonly MainForm form;
     private Size lastCapturedFrameSize = Size.Empty;
+    // The threads that capture and draw can change the size at the same time
+    private readonly object frameSizeLock = new();
 
     private VideoCaptureManager? videoCapture;
     private readonly CaptureState captureState = new();
@@ -62,21 +64,15 @@ public class MainController : IDisposable
         DrawThread drawThread = new(videoCapture);
         drawThread.PaintFrame += frame =>
         {
-            if (frame.Size != lastCapturedFrameSize)
-            {
-                lastCapturedFrameSize = frame.Size;
-                SetPreviewSize(frame.Size);
-            }
+            _ = FollowFrameSize(frame.Size);
             form.UpdatePreview(frame, IsStreaming);
         };
         videoCapture.FrameRendered += (size, frameTime) =>
         {
             drawThread.FrameDisplayedDirectly();
             FrameStats.FrameDisplayed(frameTime, direct: true);
-            if (size != lastCapturedFrameSize || !form.GpuViewVisible)
+            if (FollowFrameSize(size) || !form.GpuViewVisible)
             {
-                lastCapturedFrameSize = size;
-                SetPreviewSize(size);
                 form.ShowGpuView(size);
             }
         };
@@ -203,6 +199,35 @@ public class MainController : IDisposable
         return cancel;
     }
 
+    /// <returns>Whether the size is different from the one of the previous frame.</returns>
+    private bool FollowFrameSize(Size size)
+    {
+        lock (frameSizeLock)
+        {
+            if (size == lastCapturedFrameSize)
+            {
+                return false;
+            }
+            lastCapturedFrameSize = size;
+            SetPreviewSize(size);
+            return true;
+        }
+    }
+
+    // The first frame needs some time. If the window already has its size, it doesn't have to be moved when it arrives
+    private void PreparePreviewSize()
+    {
+        Size size = WindowGeometry.GetStreamSize(captureState.WindowHandle);
+        if (!size.IsEmpty)
+        {
+            lock (frameSizeLock)
+            {
+                lastCapturedFrameSize = size;
+                SetPreviewSize(size);
+            }
+        }
+    }
+
     private void SetPreviewSize(Size size)
     {
         // Nothing has been captured yet if it is empty
@@ -232,7 +257,7 @@ public class MainController : IDisposable
         FrameStats.Reset();
         PreciseTimers.Enable();
         RefreshGpuWindow();
-        RefreshPreviewSize();
+        PreparePreviewSize();
     }
 
     private void EndStream()

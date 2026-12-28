@@ -45,6 +45,8 @@ internal sealed class YarnPicture : IDisposable
     private static readonly Color white = Color.FromArgb(246, 246, 243);
     // All the images have the same shape, and without this they would look like copies
     private static readonly float[] startAngles = { 65, 160, 235, 320 };
+    // Windows creates another one each time that it is read
+    private static readonly FontFamily labelFont = SystemFonts.MessageBoxFont.FontFamily;
 
     private readonly float scale;
     private readonly PointF[] places;
@@ -206,7 +208,7 @@ internal sealed class YarnPicture : IDisposable
         const float PADDING = 9;
         const float BORDER = 1.9f;
         float height = (LABEL_HEIGHT - BORDER) * scale;
-        using Font font = new(SystemFonts.MessageBoxFont.FontFamily, FONT_SIZE * scale, FontStyle.Bold, GraphicsUnit.Pixel);
+        using Font font = new(labelFont, FONT_SIZE * scale, FontStyle.Bold, GraphicsUnit.Pixel);
         using StringFormat format = new(StringFormatFlags.NoWrap) { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter };
         float width = Math.Min(g.MeasureString(text, font).Width + (PADDING * 2 * scale), Size.Width - (BORDER * 2 * scale));
         RectangleF area = new((Size.Width - width) / 2, BORDER / 2 * scale, width, height);

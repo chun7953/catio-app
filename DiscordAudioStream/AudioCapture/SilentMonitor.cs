@@ -19,6 +19,8 @@ internal static class SilentMonitor
     private static readonly HashSet<string> muted =
         new(Settings.Default.MutedMonitors.Split(new[] { SEPARATOR }, StringSplitOptions.RemoveEmptyEntries));
 
+    private static volatile bool closing;
+
     /// <summary>True if Windows didn't allow muting the selected monitor, so the user may hear it.</summary>
     public static bool HasFailed { get; private set; }
 
@@ -45,6 +47,11 @@ internal static class SilentMonitor
     {
         lock (muteLock)
         {
+            if (closing)
+            {
+                // It was waiting for Release, which has restored everything
+                return;
+            }
             string selected = AudioOutput.SelectedId;
             if (muted.Count == 0 && !IsSelection(selected))
             {
@@ -68,6 +75,7 @@ internal static class SilentMonitor
     /// <summary>Must be called from the UI thread before closing the program.</summary>
     public static void Release()
     {
+        closing = true;
         if (!Monitor.TryEnter(muteLock, RELEASE_TIMEOUT_MS))
         {
             // It is restored the next time that the program is opened

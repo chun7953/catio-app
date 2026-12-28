@@ -59,7 +59,11 @@ public partial class MainForm : Form
         gpuView.Paint += (_, _) => Controller.RepeatFrame();
         Controls.Add(gpuView);
         LocationChanged += (_, _) => Controller.RefreshGpuWindow();
-        SizeChanged += (_, _) => Controller.RefreshGpuWindow();
+        SizeChanged += (_, _) =>
+        {
+            Controller.Placement.FollowSize();
+            Controller.RefreshGpuWindow();
+        };
 
         defaultWindowSize = Size;
         defaultPreviewSize = previewBox.Size;
@@ -194,7 +198,14 @@ public partial class MainForm : Form
 
     internal void SetPreviewUISize(Size newSize)
     {
-        InvokeOnUI.RunAsync(() => previewBox.Size = newSize);
+        if (InvokeRequired)
+        {
+            InvokeOnUI.RunAsync(() => previewBox.Size = newSize);
+        }
+        else
+        {
+            previewBox.Size = newSize;
+        }
     }
 
     internal void EnableStreamingUI(bool streaming)

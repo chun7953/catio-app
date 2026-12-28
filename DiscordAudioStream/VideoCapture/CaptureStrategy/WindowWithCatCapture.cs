@@ -248,6 +248,21 @@ internal static class WindowGeometry
         return visible.IsEmpty ? client : visible;
     }
 
+    /// <summary>Size of the stream of this window. Empty if the window is minimized or closed.</summary>
+    public static Size GetStreamSize(HWND hWnd)
+    {
+        try
+        {
+            Size client = PInvoke.IsIconic(hWnd) ? Size.Empty : GetClientArea(hWnd).Size;
+            Size size = client.IsEmpty ? Size.Empty : client.Scale(CaptureResizer.GetScaleFactor(client));
+            return size.Width == 0 || size.Height == 0 ? Size.Empty : size;
+        }
+        catch (Exception e) when (e is InvalidOperationException or System.Runtime.InteropServices.ExternalException)
+        {
+            return Size.Empty;
+        }
+    }
+
     /// <summary>
     /// Area that is captured by Windows.Graphics.Capture, in screen coordinates.
     /// It is usually the visible frame, but maximized windows may include the borders that are outside of the screen.

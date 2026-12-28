@@ -29,7 +29,7 @@ internal static class Program
             Logger.Log("The settings could not be read and have been reset: " + settingsProblem);
         }
         Logger.Log(BuildInfo.FullInfo);
-        RedirectConsoleOutput();
+        bool hasConsole = RedirectConsoleOutput();
         CheckFrameworkVersion();
         InitializeSettings();
 
@@ -38,6 +38,11 @@ internal static class Program
         {
             Logger.EmptyLine();
             Logger.Log("Exiting as requested by command line arguments.");
+            if (hasConsole)
+            {
+                // The shell prompt was skipped, so it has to be triggered manually. Only now: later, the user would be playing
+                SendKeys.SendWait("{ENTER}");
+            }
             return;
         }
 
@@ -138,19 +143,18 @@ internal static class Program
         Application.SetCompatibleTextRenderingDefault(false);
     }
 
-    private static void RedirectConsoleOutput()
+    /// <returns>Whether the program was started from a console.</returns>
+    private static bool RedirectConsoleOutput()
     {
         if (!PInvoke.AttachConsole(PInvoke.ATTACH_PARENT_PROCESS))
         {
-            return;
+            return false;
         }
 
         // Skip shell prompt
         Console.WriteLine();
         Console.WriteLine();
-
-        // Since we skipped the prompt, we need to trigger it manually
-        AppDomain.CurrentDomain.ProcessExit += (sender, e) => SendKeys.SendWait("{ENTER}");
+        return true;
     }
 
     private static void CheckFrameworkVersion()

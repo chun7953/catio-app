@@ -30,10 +30,11 @@ internal static class CatAudioRouter
     /// <summary>Let the cat play on the default device.</summary>
     public static void Reset()
     {
-        prepared.Clear();
-        foreach (uint processId in FindSessions(CatProcesses.FindRoots(), onlyActive: false).Select(s => s.ProcessId).Distinct())
+        lock (routeLock)
         {
-            AudioPolicy.SetOutputDevice(processId, null);
+            prepared.Clear();
+            RestoreAll();
+            AudioScan.Forget();
         }
     }
 
@@ -46,20 +47,26 @@ internal static class CatAudioRouter
         lock (routeLock)
         {
             closing = true;
-            string? device = AudioOutput.FindCatDevice();
-            IEnumerable<uint> cat = FindSessions(CatProcesses.FindRoots(), onlyActive: false).Select(s => s.ProcessId);
-            foreach (uint processId in cat.Concat(WebViews.MayBeUsedByCat() ? WebViews.FindOnDevice(device, onlyActive: false) : new()).Distinct().ToList())
+            RestoreAll();
+        }
+    }
+
+    // The mascot may have been closed before, but the other programs that use the same WebView2 are still silent
+    private static void RestoreAll()
+    {
+        IEnumerable<uint> cat = FindSessions(CatProcesses.FindRoots(), onlyActive: false).Select(s => s.ProcessId);
+        List<uint> others = WebViews.MayBeSilenced() ? WebViews.FindOnDevice(preparedDevice ?? AudioOutput.FindCatDevice(), onlyActive: false) : new();
+        foreach (uint processId in cat.Concat(others).Distinct().ToList())
+        {
+            try
             {
-                try
-                {
-                    AudioPolicy.SetOutputDevice(processId, null);
-                    Logger.Log($"Process {processId} will play on the default device again");
-                }
-                catch (Exception e)
-                {
-                    // It may have been closed, continue with the others
-                    Logger.Log(e);
-                }
+                AudioPolicy.SetOutputDevice(processId, null);
+                Logger.Log($"Process {processId} will play on the default device again");
+            }
+            catch (Exception e)
+            {
+                // It may have been closed, continue with the others
+                Logger.Log(e);
             }
         }
     }
@@ -72,6 +79,7 @@ internal static class CatAudioRouter
             preparedDevice = deviceId;
         }
         List<uint> rootList = roots.ToList();
+        WebViews.RememberSilenced();
         List<(uint ProcessId, string DeviceId)> active = FindSessions(rootList);
         List<uint> misplaced = active.Where(s => s.DeviceId != deviceId).Select(s => s.ProcessId).Distinct().ToList();
         active.ForEach(s => prepared[s.ProcessId] = true);

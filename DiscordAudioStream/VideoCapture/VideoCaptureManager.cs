@@ -301,7 +301,7 @@ public class VideoCaptureManager : IDisposable
                 // After a pause, never display the last frame of the previous window
                 if (oldSource == null || (ShouldClearStaleFrame?.Invoke() ?? false))
                 {
-                    ClearStaleFrame(0xFF101010);
+                    ClearStaleFrame(WindowGeometry.GetStreamSize(window), 0xFF101010);
                 }
                 Logger.Log("The capture has started");
             }
@@ -331,9 +331,14 @@ public class VideoCaptureManager : IDisposable
         }
     }
 
-    private static void ClearStaleFrame(uint color)
+    // It has the size of the next frames, otherwise the window of the stream would be resized twice
+    private static void ClearStaleFrame(Size size, uint color)
     {
-        Bitmap bitmap = new(1920, 1080);
+        if (size.IsEmpty)
+        {
+            size = new(1280, 720);
+        }
+        Bitmap bitmap = new(size.Width, size.Height);
         using Graphics g = Graphics.FromImage(bitmap);
         g.Clear(Color.FromArgb((int)color));
         EnqueueFrame(bitmap);

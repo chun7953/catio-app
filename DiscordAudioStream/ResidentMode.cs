@@ -896,6 +896,7 @@ internal sealed class ResidentMode : IDisposable
             AudioOutput.AudioProblem.NoDevice when Settings.Default.SilenceCat => Language.Pick($"No stream audio, and you can hear the {Words.Cat}", $"配信に音が入らず、{Words.Cat}の音は自分に聞こえます"),
             AudioOutput.AudioProblem.NoDevice => Language.Pick("The stream has no audio", "配信に音が入りません"),
             AudioOutput.AudioProblem.Audible => Language.Pick("You can hear the stream audio too", "配信用の音が、自分にも聞こえます"),
+            AudioOutput.AudioProblem.EverythingSilenced => Language.Pick("Windows plays all the audio on VB-CABLE, so you can't hear it", "Windowsの音がVB-CABLEに出ていて、自分に聞こえません"),
             AudioOutput.AudioProblem.CatAudible => Language.Pick($"You can hear the {Words.Cat} too", $"{Words.Cat}の音が、自分にも聞こえます"),
             _ => null,
         };
@@ -962,6 +963,22 @@ internal sealed class ResidentMode : IDisposable
         if (GetAudioProblem() is not string problem)
         {
             NoticeForm.Display(title, Language.Pick("There is no problem now. Catio has found an output for the stream audio.", "今は問題ありません。配信用の音の出力先が見つかっています。"), form.Icon);
+        }
+        else if (AudioOutput.Problem == AudioOutput.AudioProblem.EverythingSilenced)
+        {
+            if (await NoticeForm.Ask(
+                title,
+                Language.Pick(
+                    problem + ".\n\nThis can happen after installing VB-CABLE. Open \"System\" > \"Sound\" in the settings of Windows, and select your headphones or speakers as the output device. Leave Catio as it is, it will still find VB-CABLE.",
+                    problem + "。\n\nVB-CABLEを入れたあとに、こうなることがあります。Windowsの設定の「システム」→「サウンド」で、出力先をいつものヘッドホンやスピーカーに戻してください。Catioの設定は、そのままで大丈夫です。"
+                ),
+                form.Icon,
+                Language.Pick("Open the sound settings", "サウンドの設定を開く"),
+                Language.Pick("Close", "閉じる")
+            ).ConfigureAwait(true))
+            {
+                WebPage.Open("ms-settings:sound");
+            }
         }
         else if (AudioOutput.HasCable)
         {
@@ -1110,7 +1127,7 @@ internal sealed class ResidentMode : IDisposable
             }
             bool moved = await ThreadLoads.RunInBackground(
                 ThreadLoads.CAT_AUDIO_CHECK,
-                () => AudioOutput.FindCatDevice() is string device && CatAudioRouter.Route(device)
+                () => Settings.Default.SilenceCat && AudioOutput.FindCatDevice() is string device && CatAudioRouter.Route(device)
             ).ConfigureAwait(true);
             if (moved)
             {
