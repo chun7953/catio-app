@@ -41,12 +41,22 @@ internal static class CompanionList
 
         void Add(string file, string title, bool isLikely)
         {
-            // The path isn't known if Windows doesn't allow reading it
-            if (Path.IsPathRooted(file) && !ignored.Contains(Path.GetFileNameWithoutExtension(file)) && !found.ContainsKey(file))
+            if (!CanBeSelected(file) || found.ContainsKey(file))
             {
-                found[file] = new(file, Companion.GetName(file, title), isLikely);
+                return;
+            }
+            string name = Companion.GetName(file, title);
+            if (!CompanionNames.IsInstaller(file, name))
+            {
+                found[file] = new(file, name, isLikely);
             }
         }
+    }
+
+    public static bool CanBeSelected(string file)
+    {
+        // The path isn't known if Windows doesn't allow reading it
+        return Path.IsPathRooted(file) && !ignored.Contains(Path.GetFileNameWithoutExtension(file));
     }
 
     public static HashSet<uint> FindOverlayProcesses()

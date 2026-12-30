@@ -22,7 +22,7 @@ internal static class Companion
     /// <summary>Path of the program. Empty if none is selected, or if it isn't needed.</summary>
     public static string File => Edition.IsGeneral ? Settings.Default.CompanionFile : "";
 
-    public static string ProcessName => Edition.IsGeneral ? Path.GetFileNameWithoutExtension(File) : FIXED_PROCESS;
+    public static string ProcessName => Path.GetFileNameWithoutExtension(Edition.IsGeneral ? File : CompanionSuccessor.GetFound(FIXED_PROCESS)?.File ?? FIXED_PROCESS);
 
     /// <summary>Name for the texts.</summary>
     public static string Name => !Edition.IsGeneral ? FIXED_NAME
@@ -60,12 +60,31 @@ internal static class Companion
             return new();
         }
         HashSet<uint> found = AudioCapture.ProcessTree.FindByName(name);
+        if (found.Count == 0 && !IsSharedHost)
+        {
+            return Edition.IsGeneral
+                ? CompanionSuccessor.FindProcesses(File, Settings.Default.CompanionName)
+                : CompanionSuccessor.FindProcesses(FIXED_PROCESS, FIXED_NAME);
+        }
         if (found.Count > 0 && IsSharedHost)
         {
             // For example, the game may also be a Java program
             found.IntersectWith(CompanionList.FindOverlayProcesses());
         }
         return found;
+    }
+
+    /// <summary>Selects the new version of the mascot if an update has changed the name of its file. Must be called from the UI thread.</summary>
+    /// <returns>True if it has changed.</returns>
+    public static bool SelectSuccessor()
+    {
+        if (!Edition.IsGeneral || CompanionSuccessor.GetFound(File) is not CompanionSuccessor.Successor successor)
+        {
+            return false;
+        }
+        CompanionSuccessor.Forget();
+        Select(successor.File, successor.Name);
+        return true;
     }
 
     /// <summary>The program may be in another folder after updating it. Don't call it from the UI thread.</summary>

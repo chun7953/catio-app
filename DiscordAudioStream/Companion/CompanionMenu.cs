@@ -42,7 +42,9 @@ internal static class CompanionMenu
 
     private static bool IsCurrent(CompanionList.Program program)
     {
-        return program.File.Equals(Companion.File, StringComparison.OrdinalIgnoreCase);
+        // An update may have moved it to another folder
+        return program.File.Equals(Companion.File, StringComparison.OrdinalIgnoreCase)
+            || (Companion.IsProgram(program.File) && !File.Exists(Companion.File));
     }
 
     private static ToolStripMenuItem CreateItem(CompanionList.Program program, Action<CompanionList.Program?> select)

@@ -1188,6 +1188,11 @@ internal sealed class ResidentMode : IDisposable
     private async Task<bool> NeedsAudioCheck()
     {
         HashSet<uint> cat = await ThreadLoads.RunInBackground(ThreadLoads.CAT_SEARCH, Companion.FindProcesses).ConfigureAwait(true);
+        if (Companion.SelectSuccessor() && !form.IsDisposed)
+        {
+            RefreshOptions();
+            _ = companion.LoadIcon();
+        }
         if (!cat.SetEquals(lastCatProcesses))
         {
             lastCatProcesses = cat;
