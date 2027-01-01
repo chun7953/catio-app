@@ -95,7 +95,7 @@ public class DrawThread
         if (CopyDisplayedFrame != null && !captureSource.Paused)
         {
             Bitmap frame = CopyDisplayedFrame() ?? new Bitmap(1000, 500);
-            DrawMinimizedWarning(frame, "Minimized window");
+            DrawMinimizedWarning(frame, Language.Pick("Minimized window", "最小化しています"));
             PaintFrame?.Invoke(frame);
         }
         timeSinceLastFrame.Stop();

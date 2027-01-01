@@ -340,7 +340,7 @@ public class MainController : IDisposable
         if (IsStreaming)
         {
             EndStream();
-            resident?.StreamAborted();
+            resident?.StreamAborted(captureState.WindowHandle);
         }
     }
 

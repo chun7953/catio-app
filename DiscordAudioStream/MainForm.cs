@@ -220,6 +220,8 @@ public partial class MainForm : Form
         else
         {
             HideGpuView();
+            // The next stream must not start with the last picture of this one
+            OutputImage = null;
             Size = defaultWindowSize;
             previewBox.Size = defaultPreviewSize;
             CenterToScreen();
@@ -234,14 +236,16 @@ public partial class MainForm : Form
         // the load on the UI thread.
         HWND formHandle = InvokeOnUI.RunSync(() =>
         {
-            if (!IsDisposed)
+            if (IsDisposed || !Controller.IsStreaming)
+            {
+                // It was captured before closing the stream
+                newImage.Dispose();
+            }
+            else
             {
                 OutputImage = newImage;
                 HideGpuView();
-                if (Controller.IsStreaming)
-                {
-                    FrameStats.FrameDisplayed(newImage.Tag as double?, direct: false);
-                }
+                FrameStats.FrameDisplayed(newImage.Tag as double?, direct: false);
             }
             return this.HWnd();
         });

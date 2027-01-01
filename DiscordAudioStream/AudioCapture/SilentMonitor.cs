@@ -59,10 +59,10 @@ internal static class SilentMonitor
             }
             string? wanted = IsSelection(selected) ? Resolve(selected, AudioScan.Recent()) : null;
             bool changed = Restore(except: wanted);
-            if (wanted != null && !muted.Contains(wanted) && SetMute(wanted, true))
+            // Also if it was muted before, because it may have been unmuted outside of Catio
+            if (wanted != null && SetMute(wanted, true))
             {
-                _ = muted.Add(wanted);
-                changed = true;
+                changed |= muted.Add(wanted);
             }
             if (changed)
             {
@@ -117,7 +117,7 @@ internal static class SilentMonitor
             using MMDevice device = enumerator.GetDevice(deviceId);
             if (mute && device.AudioEndpointVolume.Mute)
             {
-                // It was muted by the user, don't restore it later
+                // Nothing to do. If it was muted by the user, it isn't restored later
                 HasFailed = false;
                 return false;
             }

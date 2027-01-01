@@ -29,6 +29,7 @@ internal sealed class ResidentMode : IDisposable
     private const int OLD_VERSION_EXIT_MS = 3000;
     private const int UPDATE_RETRY_MS = 60 * 1000;
     private const int MAX_SILENCE_ATTEMPTS = 5;
+    private const int ABORTED_AGAIN_MS = 30_000;
 
     private readonly MainForm form;
     private readonly NotifyIcon icon;
@@ -102,6 +103,9 @@ internal sealed class ResidentMode : IDisposable
     // Game windows that must not be displayed automatically, because the user has closed the stream or opened the settings
     private readonly HashSet<HWND> dismissedWindows = new();
     private HWND lastCandidate;
+    // The last window that could not be captured although it was open
+    private HWND lastAborted;
+    private readonly System.Diagnostics.Stopwatch timeSinceAborted = new();
     // Empty if it isn't known
     private string streamedName = "";
 
@@ -669,9 +673,19 @@ internal sealed class ResidentMode : IDisposable
         }
     }
 
-    /// <summary>The window that was being streamed has been closed.</summary>
-    public void StreamAborted()
+    /// <summary>The window that was being streamed has been closed, or it can't be captured.</summary>
+    public void StreamAborted(HWND window)
     {
+        if (PInvoke.IsWindow(window))
+        {
+            // The problem may be temporary, so try it once more. After that, the stream would open and close forever
+            if (window == lastAborted && timeSinceAborted.ElapsedMilliseconds < ABORTED_AGAIN_MS)
+            {
+                _ = dismissedWindows.Add(window);
+            }
+            lastAborted = window;
+            timeSinceAborted.Restart();
+        }
         if (yarn.HasSelected)
         {
             // The user was choosing what to stream, so don't display another window automatically

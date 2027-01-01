@@ -183,7 +183,7 @@ internal static class ProcessTree
     private static List<uint> GetAncestors(uint processId, Dictionary<uint, uint> parents)
     {
         List<uint> result = new();
-        while (parents.TryGetValue(processId, out uint parent) && parents.ContainsKey(parent) && parent != 0 && !result.Contains(parent))
+        while (parents.TryGetValue(processId, out uint parent) && parents.ContainsKey(parent) && parent != 0 && !result.Contains(parent) && IsOlder(parent, processId))
         {
             result.Add(parent);
             processId = parent;
@@ -207,10 +207,36 @@ internal static class ProcessTree
             changed = false;
             foreach ((uint id, uint parent) in all)
             {
-                changed |= result.Contains(parent) && result.Add(id);
+                changed |= result.Contains(parent) && !result.Contains(id) && IsOlder(parent, id) && result.Add(id);
             }
         }
         return result;
+    }
+
+    // Windows gives the numbers of the closed programs to new ones, and a program keeps the number of its parent forever. So a
+    // program that is older than its supposed parent was started by another one, which doesn't exist anymore
+    private static bool IsOlder(uint parent, uint child)
+    {
+        return GetStartTime(parent) is not long parentTime || GetStartTime(child) is not long childTime || parentTime <= childTime;
+    }
+
+    // Null if Windows doesn't allow reading it
+    private static long? GetStartTime(uint processId)
+    {
+        const uint QUERY_LIMITED_INFORMATION = 0x1000;
+        IntPtr process = OpenProcess(QUERY_LIMITED_INFORMATION, false, processId);
+        if (process == IntPtr.Zero)
+        {
+            return null;
+        }
+        try
+        {
+            return GetProcessTimes(process, out long start, out _, out _, out _) ? start : null;
+        }
+        finally
+        {
+            _ = CloseHandle(process);
+        }
     }
 
     public static HashSet<uint> FindByName(string processName)
@@ -276,6 +302,14 @@ internal static class ProcessTree
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static extern bool Process32NextW(IntPtr snapshot, ref ProcessEntry entry);
+
+    [DllImport("kernel32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern IntPtr OpenProcess(uint access, bool inheritHandle, uint processId);
+
+    [DllImport("kernel32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern bool GetProcessTimes(IntPtr process, out long start, out long exit, out long kernel, out long user);
 
     [DllImport("kernel32.dll")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
